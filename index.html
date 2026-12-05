@@ -350,7 +350,8 @@
         <p class="hello-out">Hello, World!</p>
         <p class="site-name">&gt; print-helloworld.com</p>
         <nav class="cmds" aria-label="CHARACTERS">
-          <button type="button" class="enter-btn" id="enterChars">&gt; ls ./characters/&nbsp;&nbsp;[ ENTER ]</button>
+          <button type="button" class="enter-btn" id="enterOc">&gt; ls ./oc/&nbsp;&nbsp;[ ENTER ]</button>
+          <button type="button" class="enter-btn" id="enterUchiyoso">&gt; ls ./uchiyoso/&nbsp;&nbsp;[ ENTER ]</button>
         </nav>
         <p class="top-prompt">user@helloworld:~$<span class="cursor" aria-hidden="true"></span></p>
       </header>
@@ -360,18 +361,18 @@
       <div id="view-chars" hidden>
         <div class="view-bar">
           <button type="button" class="back-btn" data-back-top>&gt; cd ..</button>
-          <span class="view-path">print-helloworld.com / characters/</span>
+          <span class="view-path" id="viewPath">print-helloworld.com / oc/</span>
         </div>
         <p class="sep" aria-hidden="true">================================================================================</p>
 
       <!-- ============ CHARACTER LIST ============ -->
       <section id="characters" aria-labelledby="characters-title">
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
-        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l ./characters/</p>
-        <h2 class="sec-title" id="characters-title">// CHARACTER INDEX</h2>
-        <p class="sec-desc"><span class="gt">&gt;</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の DETAIL にそのキャラのデータが表示されます。現在は中身が NOT REGISTERED のプレースホルダーのみです。PROFILE (NAME / GENDER / BIRTHDAY / AGE / DETAIL) は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。DETAIL の下部には、全データを1ファイルにまとめた YAML 表示もあります。NAME の表示は、元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名をローマ字にしたものだけ (小文字, 例: sera) で統一します。</p>
-        <p class="ls-head">total <span id="lsTotal">3</span>
-drwxr-xr-x&nbsp;&nbsp;./characters/</p>
+        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l <span id="lsCmdPath">./oc/</span></p>
+        <h2 class="sec-title" id="characters-title">// OC CHARACTERS</h2>
+        <p class="sec-desc"><span class="gt">&gt;</span> <span id="catDesc">OC (original characters only) の一覧です。</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の DETAIL にそのキャラのデータが表示されます。現在は中身が NOT REGISTERED のプレースホルダーのみです。PROFILE (NAME / GENDER / BIRTHDAY / AGE / DETAIL) は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。DETAIL の下部には、全データを1ファイルにまとめた YAML 表示もあります。NAME の表示は、元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名をローマ字にしたものだけ (小文字, 例: sera) で統一します。</p>
+        <p class="ls-head">total <span id="lsTotal">2</span>
+<span id="lsHeadPath">drwxr-xr-x&nbsp;&nbsp;./oc/</span></p>
         <ul class="ls" id="lsList"></ul>
         <p class="sec-desc" style="margin-top:10px;">&gt; <span id="lsHint">CHAR_001 selected</span></p>
       </section>
@@ -379,7 +380,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
       <!-- ============ CHARACTER DETAIL ============ -->
       <section id="detail" aria-labelledby="detail-title">
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
-        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> cat <span id="catPath">./characters/CHAR_001/</span></p>
+        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> cat <span id="catPath">./oc/CHAR_001/</span></p>
         <h2 class="sec-title" id="detail-title">// CHARACTER DATA</h2>
 
         <p class="detail-path-line">&gt; open <b id="detailPath">CHAR_001/</b> ......... OK</p>
@@ -442,7 +443,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
               <button type="button" class="copy-btn" id="downloadYaml">[ DOWNLOAD .yaml ]</button>
             </span>
           </div>
-          <p class="yaml-note">&gt; PROFILE と NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。NOT REGISTERED は null / &quot;&quot; で表します。name は元の表記を使わず、読みのローマ字 (romaji, 小文字) のみで登録します。</p>
+          <p class="yaml-note">&gt; PROFILE と NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。category には oc / uchiyoso のどちらかが入ります。NOT REGISTERED は null / &quot;&quot; で表します。name は元の表記を使わず、読みのローマ字 (romaji, 小文字) のみで登録します。</p>
           <pre class="yaml-body" id="yamlBody" aria-label="YAML VIEW OF SELECTED CHARACTER"></pre>
         </div>
       </section>
@@ -456,7 +457,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         <pre class="tree">print-helloworld.com/
 |
 +-- index.html
-+-- characters/
++-- oc/
 |     +-- CHAR_001/
 |     |     +-- CHAR_001.yaml
 |     |     +-- profile.txt
@@ -471,17 +472,18 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 |     |           +-- outfit_prompt.txt
 |     |           +-- other_prompt.txt
 |     +-- CHAR_002/
++-- uchiyoso/
 |     +-- CHAR_003/
 +-- assets/</pre>
-        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = TOP (このページ) / CHAR_001.yaml = そのキャラの全データ (NAME / GENDER / BIRTHDAY / AGE / DETAIL + NAI / Pix 両方の BASE / OUTFIT / OTHER PROMPT) を1ファイルにまとめたもの。NAME (name) は元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名のローマ字 (romaji, 小文字, 例: sera) だけで登録する。DETAIL 下部の YAML 表示はこのファイルの中身そのもので、本公開時はこの YAML を実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます / profile.txt = 共通 PROFILE (YAML の該当項目と同じ内容) / nai/ = NovelAI 用, pix/ = PixAI 用のデータ一式 / visual.png = 生成イラスト (VISUAL) / base_prompt.txt = BASE PROMPT / outfit_prompt.txt = OUTFIT PROMPT / other_prompt.txt = OTHER PROMPT / assets/ = 共通画像など。</p>
+        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = TOP (このページ) / oc/ = OC, uchiyoso/ = UCHIYOSO のカテゴリフォルダ / CHAR_001.yaml = そのキャラの全データ (CATEGORY / NAME / GENDER / BIRTHDAY / AGE / DETAIL + NAI / Pix 両方の BASE / OUTFIT / OTHER PROMPT) を1ファイルにまとめたもの。NAME (name) は元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名のローマ字 (romaji, 小文字, 例: sera) だけで登録する。DETAIL 下部の YAML 表示はこのファイルの中身そのもので、本公開時はこの YAML を実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます / profile.txt = 共通 PROFILE (YAML の該当項目と同じ内容) / nai/ = NovelAI 用, pix/ = PixAI 用のデータ一式 / visual.png = 生成イラスト (VISUAL) / base_prompt.txt = BASE PROMPT / outfit_prompt.txt = OUTFIT PROMPT / other_prompt.txt = OTHER PROMPT / assets/ = 共通画像など。</p>
 
         <p class="cmd-line" style="margin-top:28px;"><span class="ps">user@helloworld:~$</span> cat HOW_TO_ADD.txt</p>
         <h2 class="sec-title">// HOW TO ADD A CHARACTER</h2>
         <ol class="steps">
-          <li><span class="st-title">CREATE FOLDER</span><span class="st-desc"><code class="inline">characters/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
+          <li><span class="st-title">CREATE FOLDER</span><span class="st-desc">カテゴリに合わせて <code class="inline">oc/</code> または <code class="inline">uchiyoso/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
           <li><span class="st-title">WRITE PROFILE</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、NAME / GENDER / BIRTHDAY / AGE / DETAIL (キャラ説明文) を書く。NAME は元の表記 (漢字・ひらがな・カタカナ・アルファベット) を使わず、読み仮名をローマ字にしたものだけ (romaji, 小文字, 例: sera) で登録する。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
           <li><span class="st-title">ADD VISUAL AND PROMPTS</span><span class="st-desc">キャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作り、サービスごとに生成イラスト (VISUAL) を <code class="inline">visual.png</code>, BASE PROMPT を <code class="inline">base_prompt.txt</code>, OUTFIT PROMPT を <code class="inline">outfit_prompt.txt</code>, OTHER PROMPT を <code class="inline">other_prompt.txt</code> に分けて置く。片方のサービスだけでもよく、もう片方は NOT REGISTERED のまま表示される。</span></li>
-          <li><span class="st-title">ADD A LINE TO THE LIST</span><span class="st-desc">TOP の <code class="inline">ls</code> 一覧 (CHARACTERS) にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
+          <li><span class="st-title">ADD A LINE TO THE LIST</span><span class="st-desc">属するカテゴリの <code class="inline">ls</code> 一覧 (OC CHARACTERS / UCHIYOSO CHARACTERS) にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
         </ol>
       </section>
 
@@ -615,15 +617,22 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
             document.querySelector(".site-name")
           ], null);
         }
+        /* ---------- categories ---------- */
+        var CATEGORIES = {
+          oc: { key: "oc", label: "OC", title: "// OC CHARACTERS", desc: "OC (original characters only) の一覧です。" },
+          uchiyoso: { key: "uchiyoso", label: "UCHIYOSO", title: "// UCHIYOSO CHARACTERS", desc: "UCHIYOSO (collaborative / paired characters) の一覧です。" }
+        };
+        var currentCategory = "oc";
+
         /* ---------- view switching: TOP <-> characters ---------- */
         var viewTop = document.getElementById("view-top");
         var viewChars = document.getElementById("view-chars");
-        function showChars() {
+        function showChars(catKey) {
+          if (CATEGORIES[catKey]) currentCategory = catKey;
           if (viewTop) viewTop.hidden = true;
           if (viewChars) viewChars.hidden = false;
           window.scrollTo(0, 0);
-          /* render + type inside the characters view */
-          if (typeof selectCharacter === "function") selectCharacter(typeof currentChar === "number" ? currentChar : 0, false, "full");
+          if (typeof applyCategory === "function") applyCategory(currentCategory);
           var firstRow = document.querySelector(".ls-row");
           if (firstRow) firstRow.focus({ preventScroll: true });
         }
@@ -631,15 +640,21 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           if (viewChars) viewChars.hidden = true;
           if (viewTop) viewTop.hidden = false;
           window.scrollTo(0, 0);
-          var eb = document.getElementById("enterChars");
+          var eb = document.getElementById("enterOc");
           if (eb) eb.focus({ preventScroll: true });
         }
-        var enterBtn = document.getElementById("enterChars");
-        if (enterBtn) enterBtn.addEventListener("click", showChars);
+        var enterOcBtn = document.getElementById("enterOc");
+        if (enterOcBtn) enterOcBtn.addEventListener("click", function () { showChars("oc"); });
+        var enterUchiBtn = document.getElementById("enterUchiyoso");
+        if (enterUchiBtn) enterUchiBtn.addEventListener("click", function () { showChars("uchiyoso"); });
         document.querySelectorAll("[data-back-top]").forEach(function(b){ b.addEventListener("click", showTop); });
 
         var UNSET = "--- NOT REGISTERED ---";
-        var characters = [{ id: "CHAR_001" }, { id: "CHAR_002" }, { id: "CHAR_003" }];
+        var characters = [
+          { id: "CHAR_001", category: "oc" },
+          { id: "CHAR_002", category: "oc" },
+          { id: "CHAR_003", category: "uchiyoso" }
+        ];
 
         /* services: NAI (NovelAI) / Pix (PixAI).
            Only the three prompt blocks switch per service; the profile is common. */
@@ -664,24 +679,59 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         }
 
         var lsList = document.getElementById("lsList");
-        document.getElementById("lsTotal").textContent = String(characters.length);
         var rows = [];
-        characters.forEach(function (c, idx) {
-          var li = document.createElement("li");
-          var btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "ls-row";
-          btn.setAttribute("aria-current", idx === 0 ? "true" : "false");
-          btn.innerHTML =
-            '<span class="perm">drwxr-xr-x  </span>' +
-            '<span class="ls-name"><span class="dir">' + c.id + '/</span>  ' +
-            '<span class="ls-meta">NAME (romaji): ' + UNSET + '</span></span>' +
-            '  <span class="ls-status">[ EMPTY ]</span>';
-          btn.addEventListener("click", function () { selectCharacter(idx, true, "full"); });
-          li.appendChild(btn);
-          lsList.appendChild(li);
-          rows.push(btn);
-        });
+        var filteredIndices = [];
+        function filteredChars() {
+          var out = [];
+          characters.forEach(function (c, idx) { if (c.category === currentCategory) out.push(idx); });
+          return out;
+        }
+        function renderList() {
+          if (!lsList) return;
+          lsList.innerHTML = "";
+          rows = [];
+          filteredIndices = filteredChars();
+          var totalEl = document.getElementById("lsTotal");
+          if (totalEl) totalEl.textContent = String(filteredIndices.length);
+          filteredIndices.forEach(function (globalIdx, pos) {
+            var c = characters[globalIdx];
+            var li = document.createElement("li");
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ls-row";
+            btn.setAttribute("aria-current", globalIdx === currentChar ? "true" : "false");
+            btn.dataset.globalIndex = String(globalIdx);
+            btn.innerHTML =
+              '<span class="perm">drwxr-xr-x  </span>' +
+              '<span class="ls-name"><span class="dir">' + c.id + '/</span>  ' +
+              '<span class="ls-meta">NAME (romaji): ' + UNSET + '</span></span>' +
+              '  <span class="ls-status">[ EMPTY ]</span>';
+            btn.addEventListener("click", function () { selectCharacter(globalIdx, true, "full"); });
+            li.appendChild(btn);
+            lsList.appendChild(li);
+            rows.push(btn);
+          });
+        }
+        function applyCategory(catKey) {
+          currentCategory = catKey;
+          var cat = CATEGORIES[catKey];
+          var titleEl = document.getElementById("characters-title");
+          if (titleEl) titleEl.textContent = cat.title;
+          var viewPathEl = document.getElementById("viewPath");
+          if (viewPathEl) viewPathEl.textContent = "print-helloworld.com / " + cat.key + "/";
+          var lsCmdEl = document.getElementById("lsCmdPath");
+          if (lsCmdEl) lsCmdEl.textContent = "./" + cat.key + "/";
+          var lsHeadEl = document.getElementById("lsHeadPath");
+          if (lsHeadEl) lsHeadEl.innerHTML = "drwxr-xr-x&nbsp;&nbsp;./" + cat.key + "/";
+          var catDescEl = document.getElementById("catDesc");
+          if (catDescEl) catDescEl.textContent = cat.desc;
+          var list = filteredChars();
+          var target = list.length ? list[0] : 0;
+          /* keep selection if it already belongs to this category */
+          if (characters[currentChar] && characters[currentChar].category === catKey) target = currentChar;
+          renderList();
+          selectCharacter(target, false, "full");
+        }
 
         var profileBody = document.getElementById("profileBody");
         var profileDetail = document.getElementById("profileDetail");
@@ -693,7 +743,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         var copyStatus = document.getElementById("copyStatus");
 
         /* YAML view: one file per character.
-           Structure: id / name / gender / birthday / age / detail /
+           Structure: id / category / name / gender / birthday / age / detail /
            prompts: { nai: { base, outfit, other }, pix: { base, outfit, other } }
            Unregistered values stay null (profile) or "" (prompts) - no invented data.
            This same text is what a real CHAR_00X.yaml file would contain. */
@@ -702,6 +752,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
             "# " + c.id + ".yaml",
             "# 1 character = 1 file - this YAML is the actual data file",
             "id: " + c.id,
+            "category: " + c.category + "  # oc / uchiyoso",
             "name: null  # NOT REGISTERED - romaji only (lowercase, e.g.: sera)",
             "gender: null  # NOT REGISTERED",
             "birthday: null  # NOT REGISTERED",
@@ -739,16 +790,17 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           var svc = SERVICES[key];
           var d = serviceData(c, key);
           document.getElementById("detailPath").textContent = c.id + "/";
-          document.getElementById("catPath").textContent = "./characters/" + c.id + "/";
-          document.getElementById("visualName").textContent = c.id + "/visual_" + key + ".png";
+          document.getElementById("catPath").textContent = "./" + c.category + "/" + c.id + "/";
+          document.getElementById("visualName").textContent = c.category + "/" + c.id + "/visual_" + key + ".png";
           document.getElementById("vfFile").textContent = "visual_" + key + ".png";
           document.getElementById("visualSvcLabel").textContent = svc.short + " ver. (" + svc.full + ")";
           document.getElementById("svcFull").textContent = "= " + svc.full + " (" + svc.short + ")";
           svcBtns.nai.setAttribute("aria-pressed", key === "nai" ? "true" : "false");
           svcBtns.pix.setAttribute("aria-pressed", key === "pix" ? "true" : "false");
           var hint = document.getElementById("lsHint");
-          if (hint) hint.textContent = c.id + " selected / " + svc.short;
+          if (hint) hint.textContent = c.id + " selected / " + CATEGORIES[c.category].label + " / " + svc.short;
           var html =
+            metaRow("CATEGORY", CATEGORIES[c.category].label) +
             metaRow("NAME (romaji)", base.name) +
             metaRow("GENDER", base.gender) +
             metaRow("BIRTHDAY", base.birthday) +
@@ -789,7 +841,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 
         function selectCharacter(idx, scroll, mode) {
           currentChar = idx;
-          rows.forEach(function (r, i) { r.setAttribute("aria-current", i === idx ? "true" : "false"); });
+          rows.forEach(function (r, i) { r.setAttribute("aria-current", filteredIndices[i] === idx ? "true" : "false"); });
           renderDetail(mode || "none");
           if (scroll) {
             document.getElementById("detail").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
@@ -855,6 +907,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           });
         }
 
+        renderList();
         selectCharacter(0, false);
       })();
     </script>
