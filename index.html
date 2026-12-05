@@ -488,6 +488,19 @@
       .copy-all-bar .ca-label { font-size: 13px; color: var(--dim); }
       button.copy-all-btn { border: 1px solid var(--fg); padding: 5px 10px; }
       button.copy-all-btn:hover, button.copy-all-btn:focus-visible { background: var(--fg); color: var(--bg); }
+      /* ---------- notice (TOP bottom) : multilingual, default ENGLISH ---------- */
+      .notice { margin-top: 52px; }
+      .notice .subhead { margin-bottom: 10px; }
+      .lang-switch { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; margin: 0 0 14px; font-size: 14px; }
+      .lang-switch .lang-label { color: var(--dim); margin-right: 8px; }
+      .lang-switch .lang-bracket, .lang-switch .lang-sep { color: var(--dim); user-select: none; }
+      button.lang-btn {
+        background: none; border: 0; color: var(--fg); font: inherit; font-size: 13.5px;
+        padding: 4px 9px; min-height: 32px; cursor: pointer; text-shadow: inherit;
+      }
+      button.lang-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; }
+      button.lang-btn:hover, button.lang-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
+      .notice-body { color: var(--dim); font-size: 13.5px; margin: 0; max-width: 68ch; }
     </style>
   </head>
   <body>
@@ -530,6 +543,15 @@
             <span class="sns-label">SUNO</span>
           </a>
         </nav>
+        <section class="notice" aria-labelledby="notice-title">
+          <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
+          <p class="subhead">&gt; <b>notice.txt</b></p>
+          <h2 class="sec-title" id="notice-title">// NOTICE</h2>
+          <div class="lang-switch" role="group" aria-label="LANGUAGE SWITCH">
+            <span class="lang-label">&gt; lang:</span><span class="lang-bracket" aria-hidden="true">[</span><button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" class="lang-btn" data-lang="en" aria-pressed="true">ENGLISH</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" class="lang-btn" data-lang="zh-Hans" aria-pressed="false">简体中文</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" class="lang-btn" data-lang="zh-Hant" aria-pressed="false">繁體中文</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" class="lang-btn" data-lang="ko" aria-pressed="false">한국어</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ESPAÑOL</button><span class="lang-sep" aria-hidden="true">|</span><button type="button" class="lang-btn" data-lang="pt-BR" aria-pressed="false">PORTUGUÊS</button><span class="lang-bracket" aria-hidden="true">]</span>
+          </div>
+          <p class="notice-body" id="noticeBody" lang="en">Unless otherwise stated, the rights to the original character designs featured on this website belong to the site administrator. Plagiarism of character designs, falsely claiming them as your own creations, and unauthorized reposting, redistribution, or use of images published on this website are prohibited.</p>
+        </section>
       </header>
       </div>
 
@@ -973,6 +995,30 @@
         if (enterOcBtn) enterOcBtn.addEventListener("click", function () { showList("oc"); });
         var enterUchiBtn = document.getElementById("enterUchiyoso");
         if (enterUchiBtn) enterUchiBtn.addEventListener("click", function () { showList("uchiyoso"); });
+
+        /* ---------- notice language switch (TOP bottom) : default ENGLISH, instant swap ---------- */
+        var NOTICE_TEXTS = {
+          "ja": "本サイトに掲載されているオリジナルキャラクターのデザインに関する権利は、特記のない限り、サイト管理者に帰属します。キャラクターデザインの盗用・自作発言、および掲載画像の無断転載・再配布・無断使用を禁止します。",
+          "en": "Unless otherwise stated, the rights to the original character designs featured on this website belong to the site administrator. Plagiarism of character designs, falsely claiming them as your own creations, and unauthorized reposting, redistribution, or use of images published on this website are prohibited.",
+          "zh-Hans": "除另有注明外，本网站所展示的原创角色设计相关权利均归网站管理员所有。严禁盗用角色设计、冒认原创，以及未经许可转载、再分发或使用本站图片。",
+          "zh-Hant": "除另有註明外，本網站所展示的原創角色設計相關權利均歸網站管理者所有。嚴禁盜用角色設計、冒認原創，以及未經許可轉載、再散布或使用本站圖片。",
+          "ko": "별도로 명시되지 않은 한, 본 사이트에 게시된 오리지널 캐릭터 디자인에 관한 권리는 사이트 관리자에게 귀속됩니다. 캐릭터 디자인의 도용, 본인이 창작한 것처럼 주장하는 행위 및 사이트에 게시된 이미지의 무단 전재·재배포·사용을 금지합니다.",
+          "es": "Salvo que se indique lo contrario, los derechos relativos a los diseños de los personajes originales publicados en este sitio web pertenecen a la persona administradora del sitio. Se prohíbe el plagio de los diseños de personajes, atribuirse falsamente su autoría, así como la republicación, redistribución o utilización no autorizada de las imágenes publicadas en este sitio web.",
+          "pt-BR": "Salvo indicação em contrário, os direitos relativos aos designs dos personagens originais publicados neste site pertencem à pessoa responsável pela administração do site. São proibidos o plágio dos designs dos personagens, a falsa reivindicação de autoria, bem como a republicação, redistribuição ou utilização não autorizada das imagens publicadas neste site."
+        };
+        var noticeBody = document.getElementById("noticeBody");
+        var langBtns = document.querySelectorAll(".lang-btn");
+        function setNoticeLang(code) {
+          if (!noticeBody || !NOTICE_TEXTS[code]) return;
+          noticeBody.textContent = NOTICE_TEXTS[code];
+          noticeBody.setAttribute("lang", code);
+          langBtns.forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-lang") === code ? "true" : "false");
+          });
+        }
+        langBtns.forEach(function (b) {
+          b.addEventListener("click", function () { setNoticeLang(b.getAttribute("data-lang")); });
+        });
         document.querySelectorAll("[data-back-top]").forEach(function(b){ b.addEventListener("click", showTop); });
         document.querySelectorAll("[data-back-list]").forEach(function(b){ b.addEventListener("click", backToList); });
         document.querySelectorAll("[data-crumb-top]").forEach(function(b){ b.addEventListener("click", showTop); });
