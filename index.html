@@ -456,6 +456,11 @@
         color: var(--fg); font: inherit; font-size: 14.5px; padding: 4px 2px; min-height: 32px;
         text-shadow: inherit; caret-color: var(--fg); letter-spacing: .18em;
       }
+      button.login-btn {
+        background: none; border: 1px solid var(--fg); color: var(--fg); font: inherit; font-size: 14px;
+        padding: 5px 12px; min-height: 44px; cursor: pointer; text-shadow: inherit; flex: 0 0 auto; white-space: nowrap;
+      }
+      button.login-btn:hover, button.login-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
       .login-error { color: var(--fg); font-weight: 700; margin: 12px 0 0; }
       .login-note { color: var(--faint); font-size: 12.5px; margin: 18px 0 0; }
       /* ---------- konami toast ---------- */
@@ -530,6 +535,7 @@
           <form class="login-form" id="loginForm" autocomplete="off">
             <label class="login-label" for="loginInput">password:</label>
             <input class="login-input" id="loginInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="loginError" />
+            <button type="submit" class="login-btn" id="loginSubmit">[ ENTER ]</button>
           </form>
           <p class="login-error" id="loginError" role="alert" hidden>Access denied.</p>
           <p class="login-note">&gt; enter the answer and press Enter</p>
