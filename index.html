@@ -328,6 +328,63 @@
       .thumb-cap { font-size: 11px; color: var(--faint); margin: 6px 0 0; word-break: break-all; }
       .gallery-note { color: var(--faint); font-size: 12.5px; margin: 10px 0 0; max-width: 68ch; }
 
+      /* ---------- character index : deformed image grid, number only ---------- */
+      .char-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px 16px;
+        margin-top: 16px;
+      }
+      @media (max-width: 560px) { .char-grid { grid-template-columns: repeat(2, 1fr); } }
+      button.char-cell {
+        background: none; border: 0; color: var(--fg); font: inherit;
+        padding: 0; cursor: pointer; text-shadow: inherit; display: block; width: 100%;
+      }
+      .deformed-frame {
+        border: 1px solid var(--line-dim);
+        aspect-ratio: 1 / 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        background-image:
+          repeating-linear-gradient(to right, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
+          repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 4px);
+        image-rendering: pixelated;
+      }
+      .deformed-frame .no-img { font-size: 11px; letter-spacing: .14em; color: var(--dim); }
+      .deformed-frame img { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+      .deformed-frame.has-img { padding: 0; }
+      .char-num { display: block; margin-top: 8px; font-size: 14px; letter-spacing: .18em; text-align: center; padding: 2px 0; }
+      button.char-cell:hover .deformed-frame, button.char-cell:focus-visible .deformed-frame { border-color: var(--fg); }
+      button.char-cell:hover .char-num, button.char-cell:focus-visible .char-num { background: var(--fg); color: var(--bg); text-shadow: none; }
+      button.char-cell:focus-visible { outline: none; }
+
+      /* ---------- breadcrumb tabs : [ TOP ] > [ OC ] > [ 001 ] ---------- */
+      .crumbs { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; font-size: 13.5px; }
+      .crumb-sep { color: var(--faint); user-select: none; }
+      button.crumb-btn {
+        background: none; border: 0; color: var(--fg); font: inherit; font-size: 13.5px;
+        padding: 4px 6px; min-height: 32px; cursor: pointer; text-shadow: inherit;
+      }
+      button.crumb-btn:hover, button.crumb-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
+      .crumb-cur { background: var(--fg); color: var(--bg); text-shadow: none; padding: 4px 6px; font-weight: 700; }
+
+      /* ---------- detail index strip : horizontal deformed thumbnails ---------- */
+      .index-strip-section { margin-top: 44px; }
+      .index-strip { display: flex; gap: 14px; overflow-x: auto; padding: 4px 0 10px; margin-top: 10px; }
+      button.strip-cell {
+        background: none; border: 0; color: var(--fg); font: inherit;
+        padding: 0; cursor: pointer; text-shadow: inherit; flex: 0 0 auto; width: 96px;
+      }
+      .strip-cell .deformed-frame { width: 96px; }
+      .strip-cell .char-num { margin-top: 6px; font-size: 12.5px; }
+      button.strip-cell:hover .deformed-frame, button.strip-cell:focus-visible .deformed-frame { border-color: var(--fg); }
+      button.strip-cell:hover .char-num, button.strip-cell:focus-visible .char-num { background: var(--fg); color: var(--bg); text-shadow: none; }
+      button.strip-cell:focus-visible { outline: none; }
+      button.strip-cell[aria-current="true"] .deformed-frame { border-color: var(--fg); }
+      button.strip-cell[aria-current="true"] .char-num { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; }
+
       /* ---------- YAML view : full-width block under the detail grid ---------- */
       .yaml-section { margin-top: 30px; }
       .yaml-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
@@ -425,8 +482,11 @@
       </header>
       </div>
 
-      <!-- ============ VIEW: CHARACTERS ============ -->
-      <div id="view-chars" hidden>
+      <!-- ============ VIEW: CHARACTER LIST ============ -->
+      <div id="view-list" hidden>
+        <nav class="crumbs" aria-label="BREADCRUMB">
+          <button type="button" class="crumb-btn" data-crumb-top>[ TOP ]</button><span class="crumb-sep" aria-hidden="true">&gt;</span><span class="crumb-cur" id="crumbListCat">[ OC ]</span>
+        </nav>
         <div class="view-bar">
           <button type="button" class="back-btn" data-back-top>&gt; cd ..</button>
           <span class="view-path" id="viewPath">print-helloworld.com / oc/</span>
@@ -438,12 +498,20 @@
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
         <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l <span id="lsCmdPath">./oc/</span></p>
         <h2 class="sec-title" id="characters-title">// OC CHARACTERS</h2>
-        <p class="sec-desc"><span class="gt">&gt;</span> <span id="catDesc">OC (original characters only) の一覧です。</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の DETAIL にそのキャラのデータが表示されます。CHAR_001 は登録済みで、それ以外は中身が NOT REGISTERED のプレースホルダーです。PROFILE (NAME / GENDER / BIRTHDAY / AGE / DETAIL) は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。画像はサービス共通でメイン1枚 (visual.png) のみで、[ NAI | Pix ] を切り替えても画像枠は変わりません。それ以外の画像は DETAIL 内の GALLERY 欄にサムネイルで並びます。NAI は BASE PROMPT / OUTFIT PROMPT / OTHER PROMPT の3欄、Pix は素体と服装をまとめた PROMPT (BASE + OUTFIT) と OTHER PROMPT の2欄です。DETAIL の下部には、全データを1ファイルにまとめた YAML 表示もあります。NAME の表示は、メインの名前は元の表記のまま使い、読み仮名だけをローマ字に変換して半角括弧内に付けます (例: 愛(chika))。</p>
-        <p class="ls-head">total <span id="lsTotal">2</span>
-<span id="lsHeadPath">drwxr-xr-x&nbsp;&nbsp;./oc/</span></p>
-        <ul class="ls" id="lsList"></ul>
-        <p class="sec-desc" style="margin-top:10px;">&gt; <span id="lsHint">CHAR_001 selected</span></p>
+        <div class="char-grid" id="charGrid"></div>
       </section>
+      </div><!-- /#view-list -->
+
+      <!-- ============ VIEW: DETAIL ============ -->
+      <div id="view-detail" hidden>
+        <nav class="crumbs" aria-label="BREADCRUMB">
+          <button type="button" class="crumb-btn" data-crumb-top>[ TOP ]</button><span class="crumb-sep" aria-hidden="true">&gt;</span><button type="button" class="crumb-btn" data-crumb-list id="crumbDetailCat">[ OC ]</button><span class="crumb-sep" aria-hidden="true">&gt;</span><span class="crumb-cur" id="crumbDetailNum">[ 001 ]</span>
+        </nav>
+        <div class="view-bar">
+          <button type="button" class="back-btn" data-back-list>&gt; cd ..</button>
+          <span class="view-path" id="detailViewPath">print-helloworld.com / oc / CHAR_001/</span>
+        </div>
+        <p class="sep" aria-hidden="true">================================================================================</p>
 
       <!-- ============ CHARACTER DETAIL ============ -->
       <section id="detail" aria-labelledby="detail-title">
@@ -459,13 +527,13 @@
                 <span class="no-img">NO IMAGE</span>
                 <span class="vf-note"><span id="vfFile">visual.png</span><br />NOT REGISTERED - MAIN IMAGE</span>
               </span>
-              <img id="visualImg" src="images/char_001/visual.png" alt="&#24859;(chika) - MAIN IMAGE" hidden />
+              <img id="visualImg" alt="&#24859;(chika) - MAIN IMAGE" hidden />
             </div>
-            <p class="visual-cap">&gt; <span class="fname" id="visualName">CHAR_001/visual.png</span><br />MAIN IMAGE - 1枚のみ, サービス別の表記なし / 白枠内に原寸で表示する想定</p>
+            <p class="visual-cap">&gt; <span class="fname" id="visualName">CHAR_001/visual.png</span></p>
           </div>
 
           <div class="data-cell">
-            <p class="subhead">&gt; <b>profile.txt</b> <span class="common-note">- PROFILE / common info (same for NAI / Pix) / NAME: original + (romaji reading)</span></p>
+            <p class="subhead">&gt; <b>profile.txt</b></p>
             <table class="meta" aria-label="CHARACTER PROFILE">
               <tbody id="profileBody"></tbody>
             </table>
@@ -507,7 +575,7 @@
         </div>
 
         <div class="gallery-section">
-          <p class="subhead">&gt; <b>gallery/</b> <span class="common-note">- GALLERY / images other than the main image</span></p>
+          <p class="subhead">&gt; <b>gallery/</b></p>
           <div class="gallery-grid" id="galleryGrid">
             <div class="gallery-item">
               <div class="thumb-frame" role="img" aria-label="GALLERY IMAGE placeholder. NOT REGISTERED"><span class="no-img">NO IMAGE</span></div>
@@ -526,7 +594,6 @@
               <p class="thumb-cap"><span class="gallery-file">CHAR_001/gallery/gallery_04.png</span></p>
             </div>
           </div>
-          <p class="gallery-note">&gt; メイン画像以外の画像はここにサムネイル枠で並びます。現在はすべて NOT REGISTERED です。</p>
         </div>
 
         <div class="yaml-section">
@@ -537,62 +604,22 @@
               <button type="button" class="copy-btn" id="downloadYaml">[ DOWNLOAD .yaml ]</button>
             </span>
           </div>
-          <p class="yaml-note">&gt; PROFILE と NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。nai は base / outfit / other の3キー、pix は素体と服装を統合した prompt と other の2キーです。images には main (visual.png, 1枚のみ) と gallery (メイン以外の画像) が入ります。category には oc / uchiyoso のどちらかが入ります。NOT REGISTERED は null / &quot;&quot; で表します。name はメインの名前を元の表記のまま登録し、読み仮名だけをローマ字 (romaji, 小文字) に変換して半角括弧内に付けます (例: 愛(chika))。</p>
           <pre class="yaml-body" id="yamlBody" aria-label="YAML VIEW OF SELECTED CHARACTER"></pre>
         </div>
       </section>
 
-      <!-- ============ STRUCTURE / README ============ -->
-      <section id="structure" aria-labelledby="structure-title">
-        <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
-        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> cat README.txt</p>
-        <h2 class="sec-title" id="structure-title">// SITE STRUCTURE</h2>
-        <p class="sec-desc"><span class="gt">&gt;</span> この試作は単一の HTML ファイルで動いています。本公開時は下のようなフォルダ構成に分けると、そのまま GitHub Pages / Cloudflare Pages に置けて、ホスティング先を変えてもファイルごと移せます。</p>
-        <pre class="tree">print-helloworld.com/
-|
-+-- index.html
-+-- oc/
-|     +-- CHAR_001/
-|     |     +-- CHAR_001.yaml
-|     |     +-- profile.txt
-|     |     +-- visual.png
-|     |     +-- gallery/
-|     |     |     +-- gallery_01.png
-|     |     |     +-- gallery_02.png
-|     |     +-- nai/
-|     |     |     +-- base_prompt.txt
-|     |     |     +-- outfit_prompt.txt
-|     |     |     +-- other_prompt.txt
-|     |     +-- pix/
-|     |           +-- prompt.txt
-|     |           +-- other_prompt.txt
-|     +-- CHAR_002/
-+-- uchiyoso/
-|     +-- CHAR_003/
-+-- assets/</pre>
-        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = TOP (このページ) / oc/ = OC, uchiyoso/ = UCHIYOSO のカテゴリフォルダ / CHAR_001.yaml = そのキャラの全データ (CATEGORY / NAME / GENDER / BIRTHDAY / AGE / DETAIL + NAI は BASE / OUTFIT / OTHER PROMPT, Pix は PROMPT (BASE + OUTFIT) / OTHER PROMPT) を1ファイルにまとめたもの。NAME (name) はメインの名前を元の表記のまま登録し、読み仮名だけをローマ字 (romaji, 小文字) に変換して半角括弧内に付ける (例: 愛(chika))。DETAIL 下部の YAML 表示はこのファイルの中身そのもので、本公開時はこの YAML を実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます / profile.txt = 共通 PROFILE (YAML の該当項目と同じ内容) / nai/ = NovelAI 用, pix/ = PixAI 用のプロンプト一式 / visual.png = メイン画像 (生成イラスト, 1枚のみ, NAI / Pix の区別なし) / gallery/ = メイン以外の画像を入れるフォルダ (DETAIL の GALLERY 欄にサムネイルで表示) / nai/base_prompt.txt = BASE PROMPT / nai/outfit_prompt.txt = OUTFIT PROMPT / nai/other_prompt.txt = OTHER PROMPT / pix/prompt.txt = PROMPT (BASE + OUTFIT, 素体と服装を統合) / pix/other_prompt.txt = OTHER PROMPT / assets/ = 共通画像など。</p>
+      <div class="index-strip-section">
+        <h2 class="sec-title">// INDEX</h2>
+        <div class="index-strip" id="indexStrip"></div>
+      </div>
 
-        <p class="cmd-line" style="margin-top:28px;"><span class="ps">user@helloworld:~$</span> cat HOW_TO_ADD.txt</p>
-        <h2 class="sec-title">// HOW TO ADD A CHARACTER</h2>
-        <ol class="steps">
-          <li><span class="st-title">CREATE FOLDER</span><span class="st-desc">カテゴリに合わせて <code class="inline">oc/</code> または <code class="inline">uchiyoso/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
-          <li><span class="st-title">WRITE PROFILE</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、NAME / GENDER / BIRTHDAY / AGE / DETAIL (キャラ説明文) を書く。NAME はメインの名前を元の表記のまま登録し、読み仮名だけをローマ字にしたもの (romaji, 小文字) を半角括弧内に付ける (例: 愛(chika))。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
-          <li><span class="st-title">ADD IMAGE AND PROMPTS</span><span class="st-desc">メイン画像はキャラフォルダ直下に <code class="inline">visual.png</code> として1枚だけ置く (NAI / Pix の区別はしない)。それ以外の画像は <code class="inline">gallery/</code> フォルダに入れると、DETAIL の GALLERY 欄にサムネイルで並ぶ。プロンプトはキャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作って置く。NAI は BASE PROMPT を <code class="inline">base_prompt.txt</code>, OUTFIT PROMPT を <code class="inline">outfit_prompt.txt</code>, OTHER PROMPT を <code class="inline">other_prompt.txt</code> に分けて置く。Pix は素体と服装を分けず、1つにまとめた PROMPT (BASE + OUTFIT) を <code class="inline">prompt.txt</code>, OTHER PROMPT を <code class="inline">other_prompt.txt</code> に置く。片方のサービスだけでもよく、もう片方は NOT REGISTERED のまま表示される。</span></li>
-          <li><span class="st-title">ADD A LINE TO THE LIST</span><span class="st-desc">属するカテゴリの <code class="inline">ls</code> 一覧 (OC CHARACTERS / UCHIYOSO CHARACTERS) にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
-        </ol>
-      </section>
-
-        <div class="view-bar" style="margin-top:36px;">
-          <button type="button" class="back-btn" data-back-top>&gt; cd ..&nbsp;&nbsp;[ TOP ]</button>
-          <span class="view-path">../</span>
-        </div>
-      <!-- ============ FOOTER (inside characters view) ============ -->
+      <!-- ============ FOOTER (inside detail view) ============ -->
       <footer>
         <p class="sep" aria-hidden="true">================================================================================</p>
         <p class="foot-line"><span class="fg">print-helloworld.com</span> - TEMP DOMAIN / PROTOTYPE v0.1.0</p>
         <p class="foot-line">&gt; EOF<span class="cursor" aria-hidden="true"></span></p>
       </footer>
-      </div><!-- /#view-chars -->
+      </div><!-- /#view-detail -->
 
     </div>
 
@@ -749,35 +776,61 @@
         }
         /* ---------- categories ---------- */
         var CATEGORIES = {
-          oc: { key: "oc", label: "OC", title: "// OC CHARACTERS", desc: "OC (original characters only) の一覧です。" },
-          uchiyoso: { key: "uchiyoso", label: "UCHIYOSO", title: "// UCHIYOSO CHARACTERS", desc: "UCHIYOSO (collaborative / paired characters) の一覧です。" }
+          oc: { key: "oc", label: "OC", title: "// OC CHARACTERS" },
+          uchiyoso: { key: "uchiyoso", label: "UCHIYOSO", title: "// UCHIYOSO CHARACTERS" }
         };
         var currentCategory = "oc";
 
         /* ---------- view switching: TOP <-> characters ---------- */
         var viewTop = document.getElementById("view-top");
-        var viewChars = document.getElementById("view-chars");
-        function showChars(catKey) {
-          if (CATEGORIES[catKey]) currentCategory = catKey;
+        var viewList = document.getElementById("view-list");
+        var viewDetail = document.getElementById("view-detail");
+        function hideAllViews() {
           if (viewTop) viewTop.hidden = true;
-          if (viewChars) viewChars.hidden = false;
+          if (viewList) viewList.hidden = true;
+          if (viewDetail) viewDetail.hidden = true;
+        }
+        function showList(catKey) {
+          if (CATEGORIES[catKey]) currentCategory = catKey;
+          hideAllViews();
+          if (viewList) viewList.hidden = false;
           window.scrollTo(0, 0);
           if (typeof applyCategory === "function") applyCategory(currentCategory);
-          var firstRow = document.querySelector(".ls-row");
-          if (firstRow) firstRow.focus({ preventScroll: true });
+          var firstCell = document.querySelector(".char-cell");
+          if (firstCell) firstCell.focus({ preventScroll: true });
+        }
+        function showDetailView(idx) {
+          currentChar = idx;
+          hideAllViews();
+          if (viewDetail) viewDetail.hidden = false;
+          window.scrollTo(0, 0);
+          renderDetail("full");
+          var bb = document.querySelector("[data-back-list]");
+          if (bb) bb.focus({ preventScroll: true });
+        }
+        function backToList() {
+          hideAllViews();
+          if (viewList) viewList.hidden = false;
+          window.scrollTo(0, 0);
+          var pos = filteredIndices.indexOf(currentChar);
+          var cell = document.querySelectorAll(".char-cell")[pos];
+          if (cell) cell.focus({ preventScroll: true });
         }
         function showTop() {
-          if (viewChars) viewChars.hidden = true;
+          hideAllViews();
           if (viewTop) viewTop.hidden = false;
           window.scrollTo(0, 0);
           var eb = document.getElementById("enterOc");
           if (eb) eb.focus({ preventScroll: true });
         }
         var enterOcBtn = document.getElementById("enterOc");
-        if (enterOcBtn) enterOcBtn.addEventListener("click", function () { showChars("oc"); });
+        if (enterOcBtn) enterOcBtn.addEventListener("click", function () { showList("oc"); });
         var enterUchiBtn = document.getElementById("enterUchiyoso");
-        if (enterUchiBtn) enterUchiBtn.addEventListener("click", function () { showChars("uchiyoso"); });
+        if (enterUchiBtn) enterUchiBtn.addEventListener("click", function () { showList("uchiyoso"); });
         document.querySelectorAll("[data-back-top]").forEach(function(b){ b.addEventListener("click", showTop); });
+        document.querySelectorAll("[data-back-list]").forEach(function(b){ b.addEventListener("click", backToList); });
+        document.querySelectorAll("[data-crumb-top]").forEach(function(b){ b.addEventListener("click", showTop); });
+        document.querySelectorAll("[data-crumb-list]").forEach(function(b){ b.addEventListener("click", backToList); });
 
         var UNSET = "--- NOT REGISTERED ---";
         var characters = [
@@ -785,6 +838,7 @@
             name: "\u611b(chika)", gender: "male", birthday: "08/08", age: "???",
             detail: "\u4ee3\u74061\u53f7\u306e\u30af\u30ba\u306a\uff73\uff6b\uff84\uff7a",
             image: "images/char_001/visual.png",
+            deformed: "images/char_001/deformed.png",
             nai: { base: "boy, adult male, handsome, cool male, tall male, masculine face, roman nose, bara, well-defined face, attractive, elegant, seductive, athletic build, sculpted chest, powerful biceps, broad shoulders, thick neck, adam's apple, pale skin, pink hair, long hair, silky hair, straight hair, half-updo, hair intakes, long bangs, hair over one eye, eye visible through hair, black eyes, slender eyes, sharp eyes, sanpaku, long eyelashes, lower eyelashes, thin black eyebrows,", outfit: "thin black-rim glasses, black suit, black shirt, navy necktie, black wide-straight slacks, black monk shoes,", other: "" },
             pix: { prompt: "1boy, (solo:1.7), male focus, adult male, handsome, cool male, tall male,\nmasculine face, roman nose, bara, well-defined face, attractive, elegant, seductive,\nBREAK\nathletic build, sculpted chest, powerful biceps, broad shoulders, thick neck, adam's apple, pale skin,\nBREAK\npink hair, long hair, silky hair, straight hair, half-updo, hair intakes, long bangs, hair over one eye, eye visible through hair,\nBREAK\nblack eyes, slender eyes, sharp eyes, sanpaku, long eyelashes, lower eyelashes, thin black eyebrows,\nBREAK\nthin black-rim glasses,\nBREAK\nblack suit, black shirt, navy necktie, black wide-straight slacks, black monk shoes,", other: "" } },
           { id: "CHAR_002", category: "oc" },
@@ -804,13 +858,13 @@
             if (c.pix) {
               return {
                 prompt: c.pix.prompt,
-                other: c.pix.other ? c.pix.other : "(NOT REGISTERED) ここに " + c.id + " の Pix (PixAI) 用 OTHER PROMPT が入ります。",
+                other: c.pix.other ? c.pix.other : UNSET,
                 hasPrompt: !!c.pix.prompt, hasOther: !!c.pix.other
               };
             }
             return {
-              prompt: "(NOT REGISTERED) ここに " + c.id + " の Pix (PixAI) 用 PROMPT (BASE + OUTFIT) が入ります。素体と服装は分けず、この1つのプロンプトにまとめます。\n登録されると [ COPY ] ボタンでそのままコピーできます。",
-              other: "(NOT REGISTERED) ここに " + c.id + " の Pix (PixAI) 用 OTHER PROMPT が入ります。",
+              prompt: UNSET,
+              other: UNSET,
               hasPrompt: false, hasOther: false
             };
           }
@@ -818,14 +872,14 @@
             return {
               base: c.nai.base,
               outfit: c.nai.outfit,
-              other: c.nai.other ? c.nai.other : "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 OTHER PROMPT が入ります。",
+              other: c.nai.other ? c.nai.other : UNSET,
               hasBase: !!c.nai.base, hasOutfit: !!c.nai.outfit, hasOther: !!c.nai.other
             };
           }
           return {
-            base: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 BASE PROMPT が入ります。\n登録されると [ COPY ] ボタンでそのままコピーできます。",
-            outfit: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 OUTFIT PROMPT が入ります。",
-            other: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 OTHER PROMPT が入ります。",
+            base: UNSET,
+            outfit: UNSET,
+            other: UNSET,
             hasBase: false, hasOutfit: false, hasOther: false
           };
         }
@@ -834,42 +888,85 @@
             id: c.id,
             name: c.name || UNSET, gender: c.gender || UNSET,
             birthday: c.birthday || UNSET, age: c.age || UNSET,
-            detail: c.detail || "(NOT REGISTERED) キャラの DETAIL (説明文) が入ります。"
+            detail: c.detail || UNSET
           };
         }
 
-        var lsList = document.getElementById("lsList");
-        var rows = [];
+        var charGrid = document.getElementById("charGrid");
         var filteredIndices = [];
         function filteredChars() {
           var out = [];
           characters.forEach(function (c, idx) { if (c.category === currentCategory) out.push(idx); });
           return out;
         }
-        function renderList() {
-          if (!lsList) return;
-          lsList.innerHTML = "";
-          rows = [];
+        /* deformed (chibi) image path convention: images/char_00x/deformed.png.
+           A character shows its image only when `deformed` is registered in its
+           data (an assets/ copy is kept for this artifact, mirroring visual.png);
+           otherwise the frame stays NO IMAGE and no file is requested. */
+        function deformedPath(c) { return "images/" + c.id.toLowerCase() + "/deformed.png"; }
+        function makeDeformedFrame(c) {
+          var frame = document.createElement("span");
+          frame.className = "deformed-frame";
+          var ph = document.createElement("span");
+          ph.className = "no-img";
+          ph.textContent = "NO IMAGE";
+          frame.appendChild(ph);
+          if (c.deformed) {
+            var img = document.createElement("img");
+            img.alt = "";
+            img.hidden = true;
+            img.onload = function () { img.hidden = false; ph.hidden = true; frame.classList.add("has-img"); };
+            img.onerror = function () {
+              var fallback = "assets/" + c.deformed;
+              if (img.getAttribute("src") !== fallback) { img.src = fallback; }
+              else if (img.parentNode) { img.parentNode.removeChild(img); }
+            };
+            img.src = c.deformed;
+            frame.appendChild(img);
+          }
+          return frame;
+        }
+        function renderGrid() {
+          if (!charGrid) return;
+          charGrid.innerHTML = "";
           filteredIndices = filteredChars();
-          var totalEl = document.getElementById("lsTotal");
-          if (totalEl) totalEl.textContent = String(filteredIndices.length);
-          filteredIndices.forEach(function (globalIdx, pos) {
+          filteredIndices.forEach(function (globalIdx) {
             var c = characters[globalIdx];
-            var li = document.createElement("li");
             var btn = document.createElement("button");
             btn.type = "button";
-            btn.className = "ls-row";
+            btn.className = "char-cell";
+            btn.setAttribute("aria-label", c.id);
+            btn.appendChild(makeDeformedFrame(c));
+            var num = document.createElement("span");
+            num.className = "char-num";
+            num.textContent = c.id.replace("CHAR_", "");
+            btn.appendChild(frame);
+            btn.appendChild(num);
+            btn.addEventListener("click", function () { showDetailView(globalIdx); });
+            charGrid.appendChild(btn);
+          });
+        }
+        /* INDEX strip at the bottom of the detail view: same-category deformed
+           thumbnails, number only; the current character is inverted. */
+        function renderStrip() {
+          var strip = document.getElementById("indexStrip");
+          if (!strip) return;
+          strip.innerHTML = "";
+          var cat = characters[currentChar].category;
+          characters.forEach(function (c, globalIdx) {
+            if (c.category !== cat) return;
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "strip-cell";
+            btn.setAttribute("aria-label", c.id);
             btn.setAttribute("aria-current", globalIdx === currentChar ? "true" : "false");
-            btn.dataset.globalIndex = String(globalIdx);
-            btn.innerHTML =
-              '<span class="perm">drwxr-xr-x  </span>' +
-              '<span class="ls-name"><span class="dir">' + c.id + '/</span>  ' +
-              '<span class="ls-meta">NAME (romaji): ' + (c.name || UNSET) + '</span></span>' +
-              '  <span class="ls-status">' + (c.name ? '[ REGISTERED ]' : '[ EMPTY ]') + '</span>';
-            btn.addEventListener("click", function () { selectCharacter(globalIdx, true, "full"); });
-            li.appendChild(btn);
-            lsList.appendChild(li);
-            rows.push(btn);
+            btn.appendChild(makeDeformedFrame(c));
+            var num = document.createElement("span");
+            num.className = "char-num";
+            num.textContent = c.id.replace("CHAR_", "");
+            btn.appendChild(num);
+            btn.addEventListener("click", function () { if (globalIdx !== currentChar) showDetailView(globalIdx); });
+            strip.appendChild(btn);
           });
         }
         function applyCategory(catKey) {
@@ -881,16 +978,9 @@
           if (viewPathEl) viewPathEl.textContent = "print-helloworld.com / " + cat.key + "/";
           var lsCmdEl = document.getElementById("lsCmdPath");
           if (lsCmdEl) lsCmdEl.textContent = "./" + cat.key + "/";
-          var lsHeadEl = document.getElementById("lsHeadPath");
-          if (lsHeadEl) lsHeadEl.innerHTML = "drwxr-xr-x&nbsp;&nbsp;./" + cat.key + "/";
-          var catDescEl = document.getElementById("catDesc");
-          if (catDescEl) catDescEl.textContent = cat.desc;
-          var list = filteredChars();
-          var target = list.length ? list[0] : 0;
-          /* keep selection if it already belongs to this category */
-          if (characters[currentChar] && characters[currentChar].category === catKey) target = currentChar;
-          renderList();
-          selectCharacter(target, false, "full");
+          var clc = document.getElementById("crumbListCat");
+          if (clc) clc.textContent = "[ " + cat.label + " ]";
+          renderGrid();
         }
 
         var profileBody = document.getElementById("profileBody");
@@ -915,48 +1005,48 @@
             var q = function (v) { return JSON.stringify(v == null ? "" : String(v)); };
             return [
               "# " + c.id + ".yaml",
-              "# 1 character = 1 file - this YAML is the actual data file",
-              "id: " + c.id,
-              "category: " + c.category + "  # oc / uchiyoso",
-              "name: " + q(c.name) + "  # original name + (romaji reading in half-width parentheses)",
+                "id: " + c.id,
+              "category: " + c.category,
+              "name: " + q(c.name),
               "gender: " + c.gender,
               "birthday: " + q(c.birthday),
               "age: " + q(c.age),
               "detail: " + q(c.detail),
               "images:",
-              "  main: " + (c.image || "visual.png") + "  # MAIN IMAGE - only 1, no NAI / Pix label",
-              "  gallery: []  # NOT REGISTERED - GALLERY images",
+              "  main: " + (c.image || "visual.png"),
+              "  deformed: " + deformedPath(c),
+              "  gallery: []  # NOT REGISTERED",
               "prompts:",
               "  nai:  # NovelAI",
               "    base: " + q(c.nai ? c.nai.base : "") + "  # BASE PROMPT",
               "    outfit: " + q(c.nai ? c.nai.outfit : "") + "  # OUTFIT PROMPT",
-              "    other: " + q(c.nai ? c.nai.other : "") + "  # OTHER PROMPT - empty = NOT REGISTERED",
-              "  pix:  # PixAI - BASE + OUTFIT combined into one prompt",
+              "    other: " + q(c.nai ? c.nai.other : "") + "  # OTHER PROMPT",
+              "  pix:  # PixAI",
               "    prompt: " + q(c.pix ? c.pix.prompt : "") + "  # PROMPT (BASE + OUTFIT)",
-              "    other: " + q(c.pix ? c.pix.other : "") + "  # OTHER PROMPT - empty = NOT REGISTERED"
+              "    other: " + q(c.pix ? c.pix.other : "") + "  # OTHER PROMPT"
             ].join("\n");
           }
           return [
             "# " + c.id + ".yaml",
-            "# 1 character = 1 file - this YAML is the actual data file",
             "id: " + c.id,
-            "category: " + c.category + "  # oc / uchiyoso",
-            "name: null  # NOT REGISTERED - original name + (romaji reading, e.g.: \u611b(chika))",
+            "category: " + c.category,
+            "name: null  # NOT REGISTERED",
             "gender: null  # NOT REGISTERED",
             "birthday: null  # NOT REGISTERED",
             "age: null  # NOT REGISTERED",
-            'detail: ""  # NOT REGISTERED - DETAIL',
+            'detail: ""  # NOT REGISTERED',
             "images:",
-            "  main: visual.png  # MAIN IMAGE - only 1, no NAI / Pix label",
-            "  gallery: []  # NOT REGISTERED - GALLERY images",
+            "  main: visual.png",
+            "  deformed: " + deformedPath(c),
+            "  gallery: []  # NOT REGISTERED",
             "prompts:",
             "  nai:  # NovelAI",
-            '    base: ""  # NOT REGISTERED - BASE PROMPT',
-            '    outfit: ""  # NOT REGISTERED - OUTFIT PROMPT',
-            '    other: ""  # NOT REGISTERED - OTHER PROMPT',
-            "  pix:  # PixAI - BASE + OUTFIT combined into one prompt",
-            '    prompt: ""  # NOT REGISTERED - PROMPT (BASE + OUTFIT)',
-            '    other: ""  # NOT REGISTERED - OTHER PROMPT'
+            '    base: ""  # NOT REGISTERED',
+            '    outfit: ""  # NOT REGISTERED',
+            '    other: ""  # NOT REGISTERED',
+            "  pix:  # PixAI",
+            '    prompt: ""  # NOT REGISTERED',
+            '    other: ""  # NOT REGISTERED'
           ].join("\n");
         }
 
@@ -1009,8 +1099,13 @@
           document.getElementById("svcFull").textContent = "= " + svc.full + " (" + svc.short + ")";
           svcBtns.nai.setAttribute("aria-pressed", key === "nai" ? "true" : "false");
           svcBtns.pix.setAttribute("aria-pressed", key === "pix" ? "true" : "false");
-          var hint = document.getElementById("lsHint");
-          if (hint) hint.textContent = c.id + " selected / " + CATEGORIES[c.category].label + " / " + svc.short;
+          var dvp = document.getElementById("detailViewPath");
+          if (dvp) dvp.textContent = "print-helloworld.com / " + c.category + " / " + c.id + "/";
+          var cdc = document.getElementById("crumbDetailCat");
+          if (cdc) cdc.textContent = "[ " + CATEGORIES[c.category].label + " ]";
+          var cdn = document.getElementById("crumbDetailNum");
+          if (cdn) cdn.textContent = "[ " + c.id.replace("CHAR_", "") + " ]";
+          renderStrip();
           var html =
             metaRow("CATEGORY", CATEGORIES[c.category].label) +
             metaRow("NAME (romaji)", base.name) +
@@ -1067,15 +1162,6 @@
             if (!isPix) promptTargets.push(outfitBody);
             promptTargets.push(otherBody);
             startTyping(promptTargets, document.getElementById("detail"));
-          }
-        }
-
-        function selectCharacter(idx, scroll, mode) {
-          currentChar = idx;
-          rows.forEach(function (r, i) { r.setAttribute("aria-current", filteredIndices[i] === idx ? "true" : "false"); });
-          renderDetail(mode || "none");
-          if (scroll) {
-            document.getElementById("detail").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
           }
         }
 
@@ -1173,16 +1259,16 @@
           }
           if (lower.indexOf("ls ") === 0) {
             var lsArg = lower.slice(3).replace(/\/+$/, "");
-            if (lsArg === "./oc" || lsArg === "oc") { showChars("oc"); return; }
-            if (lsArg === "./uchiyoso" || lsArg === "uchiyoso") { showChars("uchiyoso"); return; }
+            if (lsArg === "./oc" || lsArg === "oc") { showList("oc"); return; }
+            if (lsArg === "./uchiyoso" || lsArg === "uchiyoso") { showList("uchiyoso"); return; }
             termPrint("ls: cannot access '" + norm.slice(3) + "': No such file or directory");
             return;
           }
           if (lower === "cd" || lower === "cd ~" || lower === "cd .." || lower === "cd ../" || lower === "cd /") { return; }
           if (lower.indexOf("cd ") === 0) {
             var cdArg = lower.slice(3).replace(/\/+$/, "");
-            if (cdArg === "./oc" || cdArg === "oc") { showChars("oc"); return; }
-            if (cdArg === "./uchiyoso" || cdArg === "uchiyoso") { showChars("uchiyoso"); return; }
+            if (cdArg === "./oc" || cdArg === "oc") { showList("oc"); return; }
+            if (cdArg === "./uchiyoso" || cdArg === "uchiyoso") { showList("uchiyoso"); return; }
             if (cdArg === ".." || cdArg === "~" || cdArg === ".") { return; }
             termPrint("cd: no such file or directory: " + norm.slice(3));
             return;
@@ -1265,7 +1351,7 @@
 
         /* --- Ctrl+L: clear + replay boot log / Ctrl+C: interrupt typing --- */
         function replayBoot() {
-          if (viewChars && !viewChars.hidden) showTop();
+          if ((viewList && !viewList.hidden) || (viewDetail && !viewDetail.hidden)) showTop();
           if (termOut) termOut.textContent = "";
           if (bootEl) bootEl.textContent = bootText;
           if (helloEl) helloEl.textContent = helloText;
@@ -1308,8 +1394,7 @@
           }
         });
 
-        renderList();
-        selectCharacter(0, false);
+        applyCategory("oc");
       })();
     </script>
   </body>
