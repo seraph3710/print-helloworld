@@ -815,39 +815,123 @@
           if (viewList) viewList.hidden = true;
           if (viewDetail) viewDetail.hidden = true;
         }
-        function showList(catKey) {
+        /* ---------- hash routing ----------
+           TOP: #/ (or empty) / LIST: #/oc, #/uchiyoso /
+           DETAIL: #/oc/001, #/uchiyoso/001 (per-category number).
+           Every navigation updates location.hash; loading the page or
+           pressing back / forward re-renders the view from the hash,
+           so a reload stays on the current page instead of TOP. */
+        try { if ("scrollRestoration" in window.history) window.history.scrollRestoration = "manual"; } catch (e) {}
+        var lastSyncedHash = null;
+        var listFocusIdx = -1;
+        /* Instant scroll to the very top. behavior:"instant" overrides the
+           CSS smooth scrolling, and repeating it after the next frames
+           keeps the detail view from staying parked at the bottom strip
+           position it was opened from. */
+        function scrollTopNow() {
+          try { window.scrollTo({ top: 0, left: 0, behavior: "instant" }); }
+          catch (e) { window.scrollTo(0, 0); }
+          if (document.documentElement) document.documentElement.scrollTop = 0;
+          if (document.body) document.body.scrollTop = 0;
+        }
+        function scrollTopSoon() {
+          scrollTopNow();
+          if (window.requestAnimationFrame) {
+            window.requestAnimationFrame(function () {
+              scrollTopNow();
+              window.requestAnimationFrame(scrollTopNow);
+            });
+          }
+        }
+        function hashForList(catKey) { return "#/" + catKey; }
+        function hashForDetail(idx) {
+          var c = characters[idx];
+          if (!c) return "#/";
+          return "#/" + c.category + "/" + displayNum(c);
+        }
+        function parseHash() {
+          var raw = window.location.hash || "";
+          var path = raw.replace(/^#\/?/, "");
+          if (!path) return { view: "top" };
+          var parts = path.split("/").filter(function (p) { return p.length > 0; });
+          if (parts.length === 1 && CATEGORIES[parts[0]]) return { view: "list", cat: parts[0] };
+          if (parts.length === 2 && CATEGORIES[parts[0]] && /^\d+$/.test(parts[1])) {
+            var want = parseInt(parts[1], 10);
+            var n = 0;
+            for (var i = 0; i < characters.length; i++) {
+              if (characters[i].category !== parts[0]) continue;
+              n++;
+              if (n === want) return { view: "detail", cat: parts[0], idx: i };
+            }
+          }
+          return { view: "top" };
+        }
+        function syncFromHash() {
+          var h = window.location.hash || "";
+          if (h === lastSyncedHash) return;
+          lastSyncedHash = h;
+          var route = parseHash();
+          if (route.view === "list") showListView(route.cat);
+          else if (route.view === "detail") showDetailViewNow(route.idx);
+          else showTopView();
+        }
+        function setHash(target) {
+          if ((window.location.hash || "") === target) { syncFromHash(); return; }
+          window.location.hash = target;
+          /* hashchange may fire after this call; syncFromHash is guarded
+             by lastSyncedHash, so applying it here too never double-renders. */
+          syncFromHash();
+        }
+        window.addEventListener("hashchange", syncFromHash);
+        window.addEventListener("load", function () { scrollTopSoon(); });
+        function showTopView() {
+          hideAllViews();
+          if (viewTop) viewTop.hidden = false;
+          scrollTopSoon();
+          var eb = document.getElementById("enterOc");
+          if (eb) eb.focus({ preventScroll: true });
+          scrollTopNow();
+        }
+        function showListView(catKey) {
           if (CATEGORIES[catKey]) currentCategory = catKey;
           hideAllViews();
           if (viewList) viewList.hidden = false;
-          window.scrollTo(0, 0);
+          scrollTopNow();
           if (typeof applyCategory === "function") applyCategory(currentCategory);
-          var firstCell = document.querySelector(".char-cell");
-          if (firstCell) firstCell.focus({ preventScroll: true });
+          scrollTopSoon();
+          var target = null;
+          if (listFocusIdx >= 0) {
+            var pos = filteredIndices.indexOf(listFocusIdx);
+            if (pos >= 0) target = document.querySelectorAll(".char-cell")[pos];
+            listFocusIdx = -1;
+          }
+          if (!target) target = document.querySelector(".char-cell");
+          if (target) target.focus({ preventScroll: true });
+          scrollTopNow();
         }
-        function showDetailView(idx) {
+        function showDetailViewNow(idx) {
           currentChar = idx;
+          if (characters[idx]) currentCategory = characters[idx].category;
           hideAllViews();
           if (viewDetail) viewDetail.hidden = false;
-          window.scrollTo(0, 0);
+          scrollTopNow();
           renderDetail("full");
+          scrollTopSoon();
           var bb = document.querySelector("[data-back-list]");
           if (bb) bb.focus({ preventScroll: true });
+          scrollTopNow();
         }
+        function showList(catKey) {
+          if (CATEGORIES[catKey]) currentCategory = catKey;
+          setHash(hashForList(currentCategory));
+        }
+        function showDetailView(idx) { setHash(hashForDetail(idx)); }
         function backToList() {
-          hideAllViews();
-          if (viewList) viewList.hidden = false;
-          window.scrollTo(0, 0);
-          var pos = filteredIndices.indexOf(currentChar);
-          var cell = document.querySelectorAll(".char-cell")[pos];
-          if (cell) cell.focus({ preventScroll: true });
+          listFocusIdx = currentChar;
+          var cat = (characters[currentChar] && characters[currentChar].category) || currentCategory;
+          setHash(hashForList(cat));
         }
-        function showTop() {
-          hideAllViews();
-          if (viewTop) viewTop.hidden = false;
-          window.scrollTo(0, 0);
-          var eb = document.getElementById("enterOc");
-          if (eb) eb.focus({ preventScroll: true });
-        }
+        function showTop() { setHash("#/"); }
         var enterOcBtn = document.getElementById("enterOc");
         if (enterOcBtn) enterOcBtn.addEventListener("click", function () { showList("oc"); });
         var enterUchiBtn = document.getElementById("enterUchiyoso");
@@ -1530,6 +1614,9 @@
         }
 
         applyCategory("oc");
+        /* restore the view named by the URL hash (reload / direct link);
+           an empty or unknown hash shows TOP */
+        syncFromHash();
       })();
     </script>
   </body>
