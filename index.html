@@ -444,6 +444,20 @@
       }
       .term-input::placeholder { color: var(--faint); }
       .term-form:focus-within { background: rgba(255,255,255,.04); }
+      /* ---------- login gate : shown first, before TOP ---------- */
+      .login-panel { margin-top: 18px; font-size: 14.5px; }
+      .login-line { margin: 0 0 6px; }
+      .login-q { margin: 16px 0 10px; }
+      .login-form { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 2px 0; max-width: 420px; }
+      .login-form:focus-within { background: rgba(255,255,255,.04); }
+      .login-label { color: var(--fg); user-select: none; }
+      .login-input {
+        flex: 1; min-width: 0; background: none; border: 0; outline: none;
+        color: var(--fg); font: inherit; font-size: 14.5px; padding: 4px 2px; min-height: 32px;
+        text-shadow: inherit; caret-color: var(--fg); letter-spacing: .18em;
+      }
+      .login-error { color: var(--fg); font-weight: 700; margin: 12px 0 0; }
+      .login-note { color: var(--faint); font-size: 12.5px; margin: 18px 0 0; }
       /* ---------- konami toast ---------- */
       .konami-msg {
         position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%);
@@ -506,8 +520,24 @@
   <body>
     <div class="wrap">
 
+      <!-- ============ VIEW: LOGIN GATE ============ -->
+      <div id="view-login">
+        <p class="boot-head">TTY1 / CRT 80x24 / MONO</p>
+        <p class="sep" aria-hidden="true">================================================================================</p>
+        <div class="login-panel">
+          <p class="login-line">login: guest</p>
+          <p class="login-line login-q" id="loginQuestion">&gt; Q: 401 + 400 = ?</p>
+          <form class="login-form" id="loginForm" autocomplete="off">
+            <label class="login-label" for="loginInput">password:</label>
+            <input class="login-input" id="loginInput" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="loginError" />
+          </form>
+          <p class="login-error" id="loginError" role="alert" hidden>Access denied.</p>
+          <p class="login-note">&gt; enter the answer and press Enter</p>
+        </div>
+      </div>
+
       <!-- ============ VIEW: TOP (minimal) ============ -->
-      <div id="view-top">
+      <div id="view-top" hidden>
       <header class="boot" aria-label="TOP">
         <p class="boot-head">TTY1 / CRT 80x24 / MONO</p>
         <p class="sep" aria-hidden="true">================================================================================</p>
@@ -847,17 +877,27 @@
         var helloText = helloEl ? helloEl.textContent : "";
         var helloOutText = helloOutEl ? helloOutEl.textContent : "";
         var siteNameText = siteNameEl ? siteNameEl.textContent : "";
-        if (reduceMotion) {
-          var topPrompt = document.querySelector(".top-prompt");
-          if (topPrompt) { /* cursor already in markup */ }
-        } else {
-          startTyping([
-            bootEl,
-            document.querySelector(".hello"),
-            document.querySelector(".hello-out"),
-            document.querySelector(".site-name")
-          ], null);
+        /* ---------- login gate state ----------
+           Auth lasts for this tab session only (sessionStorage).
+           Until it passes, the boot log does NOT run and no other
+           view is shown; playBoot() starts it after login (or at
+           load when the session is already authenticated). */
+        var GATE_KEY = "phw_gate_ok";
+        var gateAuthed = false;
+        try { gateAuthed = window.sessionStorage.getItem(GATE_KEY) === "1"; } catch (e) { gateAuthed = false; }
+        function isGateAuthed() { return gateAuthed; }
+        function markGateAuthed() {
+          gateAuthed = true;
+          try { window.sessionStorage.setItem(GATE_KEY, "1"); } catch (e) {}
         }
+        var bootPlayed = false;
+        function playBoot() {
+          if (bootPlayed) return;
+          bootPlayed = true;
+          if (reduceMotion) return;
+          startTyping([bootEl, helloEl, helloOutEl, siteNameEl], null);
+        }
+        if (gateAuthed) playBoot();
         /* ---------- categories ---------- */
         var CATEGORIES = {
           oc: { key: "oc", label: "OC", title: "// OC CHARACTERS" },
@@ -866,13 +906,23 @@
         var currentCategory = "oc";
 
         /* ---------- view switching: TOP <-> characters ---------- */
+        var viewLogin = document.getElementById("view-login");
         var viewTop = document.getElementById("view-top");
         var viewList = document.getElementById("view-list");
         var viewDetail = document.getElementById("view-detail");
         function hideAllViews() {
+          if (viewLogin) viewLogin.hidden = true;
           if (viewTop) viewTop.hidden = true;
           if (viewList) viewList.hidden = true;
           if (viewDetail) viewDetail.hidden = true;
+        }
+        function showLoginView() {
+          hideAllViews();
+          if (viewLogin) viewLogin.hidden = false;
+          scrollTopNow();
+          var inp = document.getElementById("loginInput");
+          if (inp) { try { inp.focus({ preventScroll: true }); } catch (e) { try { inp.focus(); } catch (e2) {} } }
+          scrollTopNow();
         }
         /* ---------- hash routing ----------
            TOP: #/ (or empty) / LIST: #/oc, #/uchiyoso /
@@ -926,6 +976,10 @@
           return { view: "top" };
         }
         function syncFromHash() {
+          /* gate first: an unauthenticated visitor always lands on the
+             login screen, even with a #/oc or #/oc/001 deep link. The
+             hash is left unsynced so the target view opens after login. */
+          if (!isGateAuthed()) { showLoginView(); return; }
           var h = window.location.hash || "";
           if (h === lastSyncedHash) return;
           lastSyncedHash = h;
@@ -946,6 +1000,7 @@
         function showTopView() {
           hideAllViews();
           if (viewTop) viewTop.hidden = false;
+          playBoot();
           scrollTopSoon();
           var eb = document.getElementById("enterOc");
           if (eb) eb.focus({ preventScroll: true });
@@ -995,6 +1050,38 @@
         if (enterOcBtn) enterOcBtn.addEventListener("click", function () { showList("oc"); });
         var enterUchiBtn = document.getElementById("enterUchiyoso");
         if (enterUchiBtn) enterUchiBtn.addEventListener("click", function () { showList("uchiyoso"); });
+
+        /* ---------- login gate submit ----------
+           Quiz: 401 + 400 = ? -- the password is the answer, 801.
+           Wrong answers show "Access denied." and can be retried
+           any number of times. On success the session is marked
+           authenticated and routing resumes at the current hash,
+           so TOP runs its usual boot log, and deep links open
+           their target view directly. */
+        var loginForm = document.getElementById("loginForm");
+        var loginInput = document.getElementById("loginInput");
+        var loginError = document.getElementById("loginError");
+        if (loginForm && loginInput) {
+          loginForm.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var v = (loginInput.value || "").replace(/\s+/g, "");
+            v = v.replace(/[\uFF10-\uFF19]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+            if (v === "801") {
+              if (loginError) loginError.hidden = true;
+              loginInput.value = "";
+              markGateAuthed();
+              lastSyncedHash = null;
+              syncFromHash();
+            } else {
+              if (loginError) { loginError.textContent = "Access denied."; loginError.hidden = false; }
+              loginInput.value = "";
+              try { loginInput.focus({ preventScroll: true }); } catch (e) { loginInput.focus(); }
+            }
+          });
+        }
+        if (viewLogin) viewLogin.addEventListener("click", function (ev) {
+          if (ev.target === viewLogin && loginInput) loginInput.focus();
+        });
 
         /* ---------- notice language switch (TOP bottom) : default ENGLISH, instant swap ---------- */
         var NOTICE_TEXTS = {
@@ -1682,6 +1769,7 @@
 
         /* --- Ctrl+L: clear + replay boot log / Ctrl+C: interrupt typing --- */
         function replayBoot() {
+          if (!isGateAuthed()) return;
           if ((viewList && !viewList.hidden) || (viewDetail && !viewDetail.hidden)) showTop();
           if (termOut) termOut.textContent = "";
           if (bootEl) bootEl.textContent = bootText;
