@@ -28,7 +28,7 @@
         font-size: 14.5px;
         line-height: 1.65;
         -webkit-text-size-adjust: 100%;
-        /* very slight phosphor bleed — not a blur filter, just a soft halo */
+        /* very slight phosphor bleed - not a blur filter, just a soft halo */
         text-shadow: 0 0 1px rgba(255,255,255,.55), 0 0 7px rgba(255,255,255,.10);
       }
       /* ---- CRT overlay: thin scanlines + faint vignette, fixed, non-interactive ---- */
@@ -311,7 +311,7 @@
       }
       .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
       .steps li { padding: 0 0 12px 0; font-size: 13.5px; }
-      .steps li::before { counter-increment: step; content: "> STEP " counter(step, decimal-leading-zero) " — "; color: var(--dim); }
+      .steps li::before { counter-increment: step; content: "> STEP " counter(step, decimal-leading-zero) " - "; color: var(--dim); }
       .steps .st-title { font-weight: 700; }
       .steps .st-desc { color: var(--dim); display: block; padding-left: 18px; }
       code.inline { font-size: .92em; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); white-space: nowrap; }
@@ -342,14 +342,14 @@
 
       <!-- ============ VIEW: TOP (minimal) ============ -->
       <div id="view-top">
-      <header class="boot" aria-label="トップ">
+      <header class="boot" aria-label="TOP">
         <p class="boot-head">TTY1 / CRT 80x24 / MONO</p>
         <p class="sep" aria-hidden="true">================================================================================</p>
-        <pre class="boot-lines" id="bootLines" aria-label="起動ログ"></pre>
+        <pre class="boot-lines" id="bootLines" aria-label="BOOT LOG"></pre>
         <p class="hello">&gt; print(&quot;Hello, World!&quot;)</p>
         <p class="hello-out">Hello, World!</p>
         <p class="site-name">&gt; print-helloworld.com</p>
-        <nav class="cmds" aria-label="キャラクター一覧へ">
+        <nav class="cmds" aria-label="CHARACTERS">
           <button type="button" class="enter-btn" id="enterChars">&gt; ls ./characters/&nbsp;&nbsp;[ ENTER ]</button>
         </nav>
         <p class="top-prompt">user@helloworld:~$<span class="cursor" aria-hidden="true"></span></p>
@@ -369,7 +369,7 @@
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
         <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l ./characters/</p>
         <h2 class="sec-title" id="characters-title">// CHARACTER INDEX</h2>
-        <p class="sec-desc"><span class="gt">&gt;</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の詳細ビューにそのキャラのデータが表示されます。現在は中身が未登録のプレースホルダーのみです。プロフィール(名前／性別／誕生日／年齢／詳細)は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。詳細の下部には、全データを1ファイルにまとめた YAML 表示もあります。名前の表示は、元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名をローマ字にしたものだけ(小文字、例：sera)で統一します。</p>
+        <p class="sec-desc"><span class="gt">&gt;</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の DETAIL にそのキャラのデータが表示されます。現在は中身が NOT REGISTERED のプレースホルダーのみです。PROFILE (NAME / GENDER / BIRTHDAY / AGE / DETAIL) は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。DETAIL の下部には、全データを1ファイルにまとめた YAML 表示もあります。NAME の表示は、元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名をローマ字にしたものだけ (小文字, 例: sera) で統一します。</p>
         <p class="ls-head">total <span id="lsTotal">3</span>
 drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         <ul class="ls" id="lsList"></ul>
@@ -385,30 +385,30 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         <p class="detail-path-line">&gt; open <b id="detailPath">CHAR_001/</b> ......... OK</p>
         <div class="detail-body">
           <div class="visual-cell">
-            <div class="visual-frame" role="img" aria-label="キャラクター画像のプレースホルダー枠。画像は未登録です">
+            <div class="visual-frame" role="img" aria-label="CHARACTER IMAGE placeholder. NOT REGISTERED">
               <span class="no-img">NO IMAGE</span>
-              <span class="vf-note"><span id="vfFile">visual_nai.png</span><br />未登録 — 画像を置く枠</span>
+              <span class="vf-note"><span id="vfFile">visual_nai.png</span><br />NOT REGISTERED - VISUAL frame</span>
             </div>
-            <p class="visual-cap">&gt; <span class="fname" id="visualName">CHAR_001/visual_nai.png</span><br /><span id="visualSvcLabel">NAI版(NovelAI)</span> — 白枠内に原寸で表示する想定</p>
+            <p class="visual-cap">&gt; <span class="fname" id="visualName">CHAR_001/visual_nai.png</span><br /><span id="visualSvcLabel">NAI ver. (NovelAI)</span> - 白枠内に原寸で表示する想定</p>
           </div>
 
           <div class="data-cell">
-            <p class="subhead">&gt; <b>profile.txt</b> <span class="common-note">— 共通情報(NAI / Pix では変わりません)／名前は romaji のみ</span></p>
-            <table class="meta" aria-label="キャラクターのプロフィール">
+            <p class="subhead">&gt; <b>profile.txt</b> <span class="common-note">- PROFILE / common info (same for NAI / Pix) / NAME in romaji only</span></p>
+            <table class="meta" aria-label="CHARACTER PROFILE">
               <tbody id="profileBody"></tbody>
             </table>
             <div class="profile-detail">
-              <span class="pd-label">詳細:</span>
+              <span class="pd-label">DETAIL:</span>
               <p class="pd-body" id="profileDetail"></p>
             </div>
 
-            <div class="svc-switch" role="group" aria-label="生成サービスの切り替え(NAI / Pix)">
+            <div class="svc-switch" role="group" aria-label="SERVICE SWITCH (NAI / Pix)">
               <span class="svc-label">&gt; service:</span><span class="svc-bracket" aria-hidden="true">[</span><button type="button" class="svc-btn" id="svcNai" aria-pressed="true">NAI</button><span class="svc-sep" aria-hidden="true">|</span><button type="button" class="svc-btn" id="svcPix" aria-pressed="false">Pix</button><span class="svc-bracket" aria-hidden="true">]</span><span class="svc-full" id="svcFull">= NovelAI (NAI)</span>
             </div>
 
             <div class="file-block">
               <div class="file-bar">
-                <span class="fname">base_prompt.txt — 素体プロンプト</span>
+                <span class="fname">base_prompt.txt - BASE PROMPT</span>
                 <button type="button" class="copy-btn" id="copyBase" disabled>[ COPY ]</button>
               </div>
               <pre class="file-body" id="baseBody"></pre>
@@ -416,7 +416,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 
             <div class="file-block">
               <div class="file-bar">
-                <span class="fname">outfit_prompt.txt — 服装プロンプト</span>
+                <span class="fname">outfit_prompt.txt - OUTFIT PROMPT</span>
                 <button type="button" class="copy-btn" id="copyOutfit" disabled>[ COPY ]</button>
               </div>
               <pre class="file-body" id="outfitBody"></pre>
@@ -424,7 +424,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 
             <div class="file-block">
               <div class="file-bar">
-                <span class="fname">other_prompt.txt — その他プロンプト</span>
+                <span class="fname">other_prompt.txt - OTHER PROMPT</span>
                 <button type="button" class="copy-btn" id="copyOther" disabled>[ COPY ]</button>
               </div>
               <pre class="file-body" id="otherBody"></pre>
@@ -436,14 +436,14 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 
         <div class="yaml-section">
           <div class="yaml-head">
-            <span class="yfname" id="yamlFileName">CHAR_001.yaml — YAML形式(全データ)</span>
+            <span class="yfname" id="yamlFileName">CHAR_001.yaml - YAML (ALL DATA)</span>
             <span class="yaml-actions">
               <button type="button" class="copy-btn" id="copyYaml">[ COPY YAML ]</button>
               <button type="button" class="copy-btn" id="downloadYaml">[ DOWNLOAD .yaml ]</button>
             </span>
           </div>
-          <p class="yaml-note">&gt; プロフィールと NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。未登録は null / &quot;&quot; で表します。name は元の表記を使わず、読みのローマ字(romaji、小文字)のみで登録します。</p>
-          <pre class="yaml-body" id="yamlBody" aria-label="選択中のキャラクターのYAML表示"></pre>
+          <p class="yaml-note">&gt; PROFILE と NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。NOT REGISTERED は null / &quot;&quot; で表します。name は元の表記を使わず、読みのローマ字 (romaji, 小文字) のみで登録します。</p>
+          <pre class="yaml-body" id="yamlBody" aria-label="YAML VIEW OF SELECTED CHARACTER"></pre>
         </div>
       </section>
 
@@ -451,7 +451,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
       <section id="structure" aria-labelledby="structure-title">
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
         <p class="cmd-line"><span class="ps">user@helloworld:~$</span> cat README.txt</p>
-        <h2 class="sec-title" id="structure-title">// SITE STRUCTURE — 静的ファイル構成</h2>
+        <h2 class="sec-title" id="structure-title">// SITE STRUCTURE</h2>
         <p class="sec-desc"><span class="gt">&gt;</span> この試作は単一の HTML ファイルで動いています。本公開時は下のようなフォルダ構成に分けると、そのまま GitHub Pages / Cloudflare Pages に置けて、ホスティング先を変えてもファイルごと移せます。</p>
         <pre class="tree">print-helloworld.com/
 |
@@ -473,15 +473,15 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 |     +-- CHAR_002/
 |     +-- CHAR_003/
 +-- assets/</pre>
-        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = トップ(このページ)／ CHAR_001.yaml = そのキャラの全データ(名前・性別・誕生日・年齢・詳細＋NAI / Pix 両方の素体／服装／その他プロンプト)を1ファイルにまとめたもの。名前(name)は元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名のローマ字(romaji、小文字、例：sera)だけで登録する。詳細下部のYAML表示はこのファイルの中身そのもので、本公開時はこのYAMLを実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます ／ profile.txt = 共通プロフィール(YAMLの該当項目と同じ内容)／ nai/ = NovelAI 用、pix/ = PixAI 用のデータ一式 ／ visual.png = 生成イラスト ／ base_prompt.txt = 素体プロンプト ／ outfit_prompt.txt = 服装プロンプト ／ other_prompt.txt = その他プロンプト ／ assets/ = 共通画像など。</p>
+        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = TOP (このページ) / CHAR_001.yaml = そのキャラの全データ (NAME / GENDER / BIRTHDAY / AGE / DETAIL + NAI / Pix 両方の BASE / OUTFIT / OTHER PROMPT) を1ファイルにまとめたもの。NAME (name) は元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名のローマ字 (romaji, 小文字, 例: sera) だけで登録する。DETAIL 下部の YAML 表示はこのファイルの中身そのもので、本公開時はこの YAML を実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます / profile.txt = 共通 PROFILE (YAML の該当項目と同じ内容) / nai/ = NovelAI 用, pix/ = PixAI 用のデータ一式 / visual.png = 生成イラスト (VISUAL) / base_prompt.txt = BASE PROMPT / outfit_prompt.txt = OUTFIT PROMPT / other_prompt.txt = OTHER PROMPT / assets/ = 共通画像など。</p>
 
         <p class="cmd-line" style="margin-top:28px;"><span class="ps">user@helloworld:~$</span> cat HOW_TO_ADD.txt</p>
-        <h2 class="sec-title">// キャラを1体追加する手順(想定)</h2>
+        <h2 class="sec-title">// HOW TO ADD A CHARACTER</h2>
         <ol class="steps">
-          <li><span class="st-title">フォルダを作る</span><span class="st-desc"><code class="inline">characters/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
-          <li><span class="st-title">プロフィールを書く</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、名前・性別・誕生日・年齢・詳細(キャラ説明文)を書く。名前は元の表記(漢字・ひらがな・カタカナ・アルファベット)を使わず、読み仮名をローマ字にしたものだけ(romaji、小文字、例：sera)で登録する。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
-          <li><span class="st-title">絵とプロンプトを入れる</span><span class="st-desc">キャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作り、サービスごとに生成イラストを <code class="inline">visual.png</code>、素体プロンプトを <code class="inline">base_prompt.txt</code>、服装プロンプトを <code class="inline">outfit_prompt.txt</code>、その他プロンプトを <code class="inline">other_prompt.txt</code> に分けて置く。片方のサービスだけでもよく、もう片方は未登録のまま表示される。</span></li>
-          <li><span class="st-title">一覧に1行足す</span><span class="st-desc">トップの <code class="inline">ls</code> 一覧にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
+          <li><span class="st-title">CREATE FOLDER</span><span class="st-desc"><code class="inline">characters/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
+          <li><span class="st-title">WRITE PROFILE</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、NAME / GENDER / BIRTHDAY / AGE / DETAIL (キャラ説明文) を書く。NAME は元の表記 (漢字・ひらがな・カタカナ・アルファベット) を使わず、読み仮名をローマ字にしたものだけ (romaji, 小文字, 例: sera) で登録する。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
+          <li><span class="st-title">ADD VISUAL AND PROMPTS</span><span class="st-desc">キャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作り、サービスごとに生成イラスト (VISUAL) を <code class="inline">visual.png</code>, BASE PROMPT を <code class="inline">base_prompt.txt</code>, OUTFIT PROMPT を <code class="inline">outfit_prompt.txt</code>, OTHER PROMPT を <code class="inline">other_prompt.txt</code> に分けて置く。片方のサービスだけでもよく、もう片方は NOT REGISTERED のまま表示される。</span></li>
+          <li><span class="st-title">ADD A LINE TO THE LIST</span><span class="st-desc">TOP の <code class="inline">ls</code> 一覧 (CHARACTERS) にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
         </ol>
       </section>
 
@@ -492,7 +492,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
       <!-- ============ FOOTER (inside characters view) ============ -->
       <footer>
         <p class="sep" aria-hidden="true">================================================================================</p>
-        <p class="foot-line"><span class="fg">print-helloworld.com</span> — 仮ドメイン / 試作版 v0.1.0</p>
+        <p class="foot-line"><span class="fg">print-helloworld.com</span> - TEMP DOMAIN / PROTOTYPE v0.1.0</p>
         <p class="foot-line">&gt; EOF<span class="cursor" aria-hidden="true"></span></p>
       </footer>
       </div><!-- /#view-chars -->
@@ -638,7 +638,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         if (enterBtn) enterBtn.addEventListener("click", showChars);
         document.querySelectorAll("[data-back-top]").forEach(function(b){ b.addEventListener("click", showTop); });
 
-        var UNSET = "--- 未登録 ---";
+        var UNSET = "--- NOT REGISTERED ---";
         var characters = [{ id: "CHAR_001" }, { id: "CHAR_002" }, { id: "CHAR_003" }];
 
         /* services: NAI (NovelAI) / Pix (PixAI).
@@ -651,15 +651,15 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         function serviceData(c, key) {
           var svc = SERVICES[key];
           return {
-            base: "(未登録) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用・素体プロンプトが入ります。\n登録されると [ COPY ] ボタンでそのままコピーできます。",
-            outfit: "(未登録) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用・服装プロンプトが入ります。",
-            other: "(未登録) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用・その他プロンプトが入ります。"
+            base: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 BASE PROMPT が入ります。\n登録されると [ COPY ] ボタンでそのままコピーできます。",
+            outfit: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 OUTFIT PROMPT が入ります。",
+            other: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 OTHER PROMPT が入ります。"
           };
         }
         function placeholderFor(c) {
           return {
             id: c.id, name: UNSET, gender: UNSET, birthday: UNSET, age: UNSET,
-            detail: "(未登録) キャラの詳細(説明文)が入ります。"
+            detail: "(NOT REGISTERED) キャラの DETAIL (説明文) が入ります。"
           };
         }
 
@@ -675,7 +675,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           btn.innerHTML =
             '<span class="perm">drwxr-xr-x  </span>' +
             '<span class="ls-name"><span class="dir">' + c.id + '/</span>  ' +
-            '<span class="ls-meta">name (romaji): ' + UNSET + '</span></span>' +
+            '<span class="ls-meta">NAME (romaji): ' + UNSET + '</span></span>' +
             '  <span class="ls-status">[ EMPTY ]</span>';
           btn.addEventListener("click", function () { selectCharacter(idx, true, "full"); });
           li.appendChild(btn);
@@ -695,27 +695,27 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         /* YAML view: one file per character.
            Structure: id / name / gender / birthday / age / detail /
            prompts: { nai: { base, outfit, other }, pix: { base, outfit, other } }
-           Unregistered values stay null (profile) or "" (prompts) — no invented data.
+           Unregistered values stay null (profile) or "" (prompts) - no invented data.
            This same text is what a real CHAR_00X.yaml file would contain. */
         function buildYaml(c) {
           return [
             "# " + c.id + ".yaml",
-            "# 1キャラ = 1ファイル — このYAMLがそのまま実データになります",
+            "# 1 character = 1 file - this YAML is the actual data file",
             "id: " + c.id,
-            "name: null  # 未登録 — romaji のみ(読みのローマ字表記・小文字、例: sera)",
-            "gender: null  # 未登録",
-            "birthday: null  # 未登録",
-            "age: null  # 未登録",
-            'detail: ""  # 未登録 — キャラの詳細(説明文)',
+            "name: null  # NOT REGISTERED - romaji only (lowercase, e.g.: sera)",
+            "gender: null  # NOT REGISTERED",
+            "birthday: null  # NOT REGISTERED",
+            "age: null  # NOT REGISTERED",
+            'detail: ""  # NOT REGISTERED - DETAIL',
             "prompts:",
             "  nai:  # NovelAI",
-            '    base: ""  # 未登録 — 素体プロンプト',
-            '    outfit: ""  # 未登録 — 服装プロンプト',
-            '    other: ""  # 未登録 — その他プロンプト',
+            '    base: ""  # NOT REGISTERED - BASE PROMPT',
+            '    outfit: ""  # NOT REGISTERED - OUTFIT PROMPT',
+            '    other: ""  # NOT REGISTERED - OTHER PROMPT',
             "  pix:  # PixAI",
-            '    base: ""  # 未登録 — 素体プロンプト',
-            '    outfit: ""  # 未登録 — 服装プロンプト',
-            '    other: ""  # 未登録 — その他プロンプト'
+            '    base: ""  # NOT REGISTERED - BASE PROMPT',
+            '    outfit: ""  # NOT REGISTERED - OUTFIT PROMPT',
+            '    other: ""  # NOT REGISTERED - OTHER PROMPT'
           ].join("\n");
         }
 
@@ -742,24 +742,24 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           document.getElementById("catPath").textContent = "./characters/" + c.id + "/";
           document.getElementById("visualName").textContent = c.id + "/visual_" + key + ".png";
           document.getElementById("vfFile").textContent = "visual_" + key + ".png";
-          document.getElementById("visualSvcLabel").textContent = svc.short + "版(" + svc.full + ")";
+          document.getElementById("visualSvcLabel").textContent = svc.short + " ver. (" + svc.full + ")";
           document.getElementById("svcFull").textContent = "= " + svc.full + " (" + svc.short + ")";
           svcBtns.nai.setAttribute("aria-pressed", key === "nai" ? "true" : "false");
           svcBtns.pix.setAttribute("aria-pressed", key === "pix" ? "true" : "false");
           var hint = document.getElementById("lsHint");
           if (hint) hint.textContent = c.id + " selected / " + svc.short;
           var html =
-            metaRow("名前 (romaji)", base.name) +
-            metaRow("性別", base.gender) +
-            metaRow("誕生日", base.birthday) +
-            metaRow("年齢", base.age);
+            metaRow("NAME (romaji)", base.name) +
+            metaRow("GENDER", base.gender) +
+            metaRow("BIRTHDAY", base.birthday) +
+            metaRow("AGE", base.age);
           profileBody.innerHTML = html;
           profileDetail.textContent = base.detail;
           baseBody.textContent = d.base;
           outfitBody.textContent = d.outfit;
           otherBody.textContent = d.other;
           if (yamlBody) yamlBody.textContent = buildYaml(c);
-          if (yamlFileName) yamlFileName.textContent = c.id + ".yaml — YAML形式(全データ)";
+          if (yamlFileName) yamlFileName.textContent = c.id + ".yaml - YAML (ALL DATA)";
           /* type the freshly rendered text out, console-style.
              "full"    = character selected: cat heading, profile and all prompts.
              "prompts" = NAI / Pix switched: only the service label and prompt blocks.
@@ -812,7 +812,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
             function done() {
               var original = btn.textContent;
               btn.textContent = "[ COPIED ]";
-              copyStatus.textContent = "コピーしました";
+              copyStatus.textContent = "Copied";
               setTimeout(function () { btn.textContent = original; }, 1600);
             }
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -850,7 +850,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
             setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
             var original = dlBtn.textContent;
             dlBtn.textContent = "[ SAVED ]";
-            copyStatus.textContent = c.id + ".yaml をダウンロードしました";
+            copyStatus.textContent = "Downloaded " + c.id + ".yaml";
             setTimeout(function () { dlBtn.textContent = original; }, 1600);
           });
         }
