@@ -321,33 +321,48 @@
       footer .foot-line { margin: 0 0 4px; word-break: break-all; }
       footer .fg { color: var(--fg); }
 
+
+      [hidden] { display: none !important; }
+      .enter-btn, .back-btn {
+        background: none; border: 0; color: var(--fg); font: inherit; font-size: 14.5px;
+        padding: 6px 0; min-height: 40px; cursor: pointer; text-shadow: inherit; text-align: left; display: block;
+      }
+      .enter-btn:hover, .enter-btn:focus-visible, .back-btn:hover, .back-btn:focus-visible {
+        background: var(--fg); color: var(--bg); outline: none; text-shadow: none;
+      }
+      .view-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+      .view-bar .view-path { color: var(--faint); font-size: 12.5px; }
+      .top-prompt { margin: 28px 0 0; font-size: 14px; color: var(--dim); }
+      .site-name { color: var(--fg); font-size: 13.5px; margin: 16px 0 0; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     </style>
   </head>
   <body>
     <div class="wrap">
 
-      <!-- ============ BOOT / TOP ============ -->
+      <!-- ============ VIEW: TOP (minimal) ============ -->
+      <div id="view-top">
       <header class="boot" aria-label="トップ">
-        <p class="boot-head">PRINT-HELLOWORLD BIOS v0.1.0&nbsp;&nbsp;TTY1 / CRT 80x24 / MONO</p>
+        <p class="boot-head">TTY1 / CRT 80x24 / MONO</p>
         <p class="sep" aria-hidden="true">================================================================================</p>
         <pre class="boot-lines" id="bootLines" aria-label="起動ログ"></pre>
         <p class="hello">&gt; print(&quot;Hello, World!&quot;)</p>
         <p class="hello-out">Hello, World!</p>
-        <pre class="boot-lines" id="bootLines2">&gt; load character_data/ ......... <span class="dim">OK</span>
-&gt; ls ./characters/ ............. <span class="dim">3 entries</span>
-&gt; ready.</pre>
-        <div class="boot-note">
-          <p><span class="gt">&gt;</span> NovelAI / PixAI で生成したオリジナルキャラクターのビジュアルとプロンプトを保管するアーカイブ。</p>
-          <p><span class="gt">&gt;</span> domain (temporary): print-helloworld.com</p>
-        </div>
-        <nav class="cmds" aria-label="ページ内メニュー">
-          <p># commands ------------------------------------------------</p>
-          <a href="#characters">ls ./characters/</a>
-          <a href="#detail">cat ./characters/CHAR_001</a>
-          <a href="#structure">cat README.txt</a>
+        <p class="site-name">&gt; print-helloworld.com</p>
+        <nav class="cmds" aria-label="キャラクター一覧へ">
+          <button type="button" class="enter-btn" id="enterChars">&gt; ls ./characters/&nbsp;&nbsp;[ ENTER ]</button>
         </nav>
+        <p class="top-prompt">user@helloworld:~$<span class="cursor" aria-hidden="true"></span></p>
       </header>
+      </div>
+
+      <!-- ============ VIEW: CHARACTERS ============ -->
+      <div id="view-chars" hidden>
+        <div class="view-bar">
+          <button type="button" class="back-btn" data-back-top>&gt; cd ..</button>
+          <span class="view-path">print-helloworld.com / characters/</span>
+        </div>
+        <p class="sep" aria-hidden="true">================================================================================</p>
 
       <!-- ============ CHARACTER LIST ============ -->
       <section id="characters" aria-labelledby="characters-title">
@@ -470,12 +485,17 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         </ol>
       </section>
 
-      <!-- ============ FOOTER ============ -->
+        <div class="view-bar" style="margin-top:36px;">
+          <button type="button" class="back-btn" data-back-top>&gt; cd ..&nbsp;&nbsp;[ TOP ]</button>
+          <span class="view-path">../</span>
+        </div>
+      <!-- ============ FOOTER (inside characters view) ============ -->
       <footer>
         <p class="sep" aria-hidden="true">================================================================================</p>
         <p class="foot-line"><span class="fg">print-helloworld.com</span> — 仮ドメイン / 試作版 v0.1.0</p>
         <p class="foot-line">&gt; EOF<span class="cursor" aria-hidden="true"></span></p>
       </footer>
+      </div><!-- /#view-chars -->
 
     </div>
 
@@ -579,27 +599,44 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 
         var bootEl = document.getElementById("bootLines");
         var bootText = [
-          "> PRINT-HELLOWORLD BIOS v0.1.0",
           "> SYSTEM BOOT ................ OK",
-          "> MEMORY CHECK 640K .......... OK",
           "> DISPLAY: CRT / MONO ........ OK",
-          "> SCANLINE ................... ON",
-          "> FONT: MONOSPACE ............ OK",
-          "> COLOR: #000 / #fff ......... OK",
           "> TTY1 ....................... READY"
         ].join("\n");
         if (bootEl) bootEl.textContent = bootText;
-        var boot2El = document.getElementById("bootLines2");
         if (reduceMotion) {
-          if (boot2El) boot2El.appendChild(typeCursor);
+          var topPrompt = document.querySelector(".top-prompt");
+          if (topPrompt) { /* cursor already in markup */ }
         } else {
           startTyping([
             bootEl,
             document.querySelector(".hello"),
             document.querySelector(".hello-out"),
-            boot2El
+            document.querySelector(".site-name")
           ], null);
         }
+        /* ---------- view switching: TOP <-> characters ---------- */
+        var viewTop = document.getElementById("view-top");
+        var viewChars = document.getElementById("view-chars");
+        function showChars() {
+          if (viewTop) viewTop.hidden = true;
+          if (viewChars) viewChars.hidden = false;
+          window.scrollTo(0, 0);
+          /* render + type inside the characters view */
+          if (typeof selectCharacter === "function") selectCharacter(typeof currentChar === "number" ? currentChar : 0, false, "full");
+          var firstRow = document.querySelector(".ls-row");
+          if (firstRow) firstRow.focus({ preventScroll: true });
+        }
+        function showTop() {
+          if (viewChars) viewChars.hidden = true;
+          if (viewTop) viewTop.hidden = false;
+          window.scrollTo(0, 0);
+          var eb = document.getElementById("enterChars");
+          if (eb) eb.focus({ preventScroll: true });
+        }
+        var enterBtn = document.getElementById("enterChars");
+        if (enterBtn) enterBtn.addEventListener("click", showChars);
+        document.querySelectorAll("[data-back-top]").forEach(function(b){ b.addEventListener("click", showTop); });
 
         var UNSET = "--- 未登録 ---";
         var characters = [{ id: "CHAR_001" }, { id: "CHAR_002" }, { id: "CHAR_003" }];
