@@ -470,6 +470,24 @@
       .ctrlc-msg { bottom: 84px; }
       .site-name { color: var(--fg); font-size: 13.5px; margin: 16px 0 0; }
       .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+      /* ---------- SNS links (TOP only) : white monochrome icons ---------- */
+      .sns-links { display: flex; gap: 14px; flex-wrap: wrap; margin: 38px 0 0; }
+      .sns-link {
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px;
+        width: 76px; min-height: 76px; padding: 12px 6px 10px;
+        border: 1px solid var(--fg); color: var(--fg); background: var(--bg);
+        text-decoration: none; text-shadow: inherit;
+      }
+      .sns-link svg { width: 24px; height: 24px; display: block; color: var(--fg); fill: currentColor; }
+      .sns-link .sns-label { font-size: 11px; letter-spacing: .14em; line-height: 1; color: var(--fg); }
+      .sns-link:hover, .sns-link:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
+      .sns-link:hover svg, .sns-link:focus-visible svg { color: var(--bg); }
+      .sns-link:hover .sns-label, .sns-link:focus-visible .sns-label { color: var(--bg); }
+      /* ---------- copy all bar ---------- */
+      .copy-all-bar { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0 0 16px; padding-top: 2px; }
+      .copy-all-bar .ca-label { font-size: 13px; color: var(--dim); }
+      button.copy-all-btn { border: 1px solid var(--fg); padding: 5px 10px; }
+      button.copy-all-btn:hover, button.copy-all-btn:focus-visible { background: var(--fg); color: var(--bg); }
     </style>
   </head>
   <body>
@@ -498,6 +516,20 @@
           </form>
         </div>
         <p class="top-prompt">user@helloworld:~$<span class="cursor" aria-hidden="true"></span></p>
+        <nav class="sns-links" aria-label="SNS LINKS">
+          <a class="sns-link" href="https://x.com/vexeraL2" target="_blank" rel="noopener" aria-label="X - vexeraL2 (OPEN IN NEW TAB)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg>
+            <span class="sns-label">X</span>
+          </a>
+          <a class="sns-link" href="https://zeta-ai.io/ja/search?keyword=%40seraph33710" target="_blank" rel="noopener" aria-label="ZETA - seraph33710 (OPEN IN NEW TAB)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 3.5h17v3.1L10.15 17.4h10.35v3.1h-17v-3.1L13.85 6.6H3.5Z"/></svg>
+            <span class="sns-label">ZETA</span>
+          </a>
+          <a class="sns-link" href="https://suno.com/@seraphv2" target="_blank" rel="noopener" aria-label="SUNO - seraphv2 (OPEN IN NEW TAB)">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4.2"/><g><rect x="11" y="1.4" width="2" height="3.6"/><rect x="11" y="1.4" width="2" height="3.6" transform="rotate(45 12 12)"/><rect x="11" y="1.4" width="2" height="3.6" transform="rotate(90 12 12)"/><rect x="11" y="1.4" width="2" height="3.6" transform="rotate(135 12 12)"/><rect x="11" y="1.4" width="2" height="3.6" transform="rotate(180 12 12)"/><rect x="11" y="1.4" width="2" height="3.6" transform="rotate(225 12 12)"/><rect x="11" y="1.4" width="2" height="3.6" transform="rotate(270 12 12)"/><rect x="11" y="1.4" width="2" height="3.6" transform="rotate(315 12 12)"/></g></svg>
+            <span class="sns-label">SUNO</span>
+          </a>
+        </nav>
       </header>
       </div>
 
@@ -563,6 +595,11 @@
 
             <div class="svc-switch" role="group" aria-label="SERVICE SWITCH (NAI / Pix)">
               <span class="svc-label">&gt; service:</span><span class="svc-bracket" aria-hidden="true">[</span><button type="button" class="svc-btn" id="svcNai" aria-pressed="true">NAI</button><span class="svc-sep" aria-hidden="true">|</span><button type="button" class="svc-btn" id="svcPix" aria-pressed="false">Pix</button><span class="svc-bracket" aria-hidden="true">]</span><span class="svc-full" id="svcFull">= NovelAI (NAI)</span>
+            </div>
+
+            <div class="copy-all-bar">
+              <span class="ca-label">&gt; all prompts:</span>
+              <button type="button" class="copy-btn copy-all-btn" id="copyAll">[ COPY ALL ]</button>
             </div>
 
             <div class="file-block" id="fileBlockBase">
@@ -1334,6 +1371,51 @@
         wireCopy("copyBase", baseBody);
         wireCopy("copyOutfit", outfitBody);
         wireCopy("copyOther", otherBody);
+        /* COPY ALL: join the currently displayed service's prompts with
+           newlines, skipping empty blocks. NAI: base + outfit + other.
+           Pix: prompt + other. When everything is empty, copy nothing
+           and show the same style of feedback as the single copy buttons. */
+        var copyAllBtn = document.getElementById("copyAll");
+        if (copyAllBtn) {
+          copyAllBtn.addEventListener("click", function () {
+            var c = characters[currentChar];
+            var key = charService[currentChar];
+            var d = serviceData(c, key);
+            var parts = [];
+            if (key === "pix") {
+              if (d.hasPrompt && d.prompt) parts.push(d.prompt);
+              if (d.hasOther && d.other) parts.push(d.other);
+            } else {
+              if (d.hasBase && d.base) parts.push(d.base);
+              if (d.hasOutfit && d.outfit) parts.push(d.outfit);
+              if (d.hasOther && d.other) parts.push(d.other);
+            }
+            var original = "[ COPY ALL ]";
+            if (!parts.length) {
+              copyAllBtn.textContent = "[ NO DATA ]";
+              if (copyStatus) copyStatus.textContent = "No prompts to copy";
+              setTimeout(function () { copyAllBtn.textContent = original; }, 1600);
+              return;
+            }
+            var allText = parts.join("\n");
+            function doneAll() {
+              copyAllBtn.textContent = "[ COPIED ]";
+              if (copyStatus) copyStatus.textContent = "Copied all prompts";
+              setTimeout(function () { copyAllBtn.textContent = original; }, 1600);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(allText).then(doneAll, doneAll);
+            } else {
+              var ta = document.createElement("textarea");
+              ta.value = allText;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand("copy"); } catch (e) {}
+              document.body.removeChild(ta);
+              doneAll();
+            }
+          });
+        }
         /* YAML copy is wired and enabled: copying the placeholder doubles as
            copying the template a real CHAR_00X.yaml would start from. */
         wireCopy("copyYaml", yamlBody);
