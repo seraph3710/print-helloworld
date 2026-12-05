@@ -937,6 +937,19 @@
           characters.forEach(function (c, idx) { if (c.category === currentCategory) out.push(idx); });
           return out;
         }
+        /* display number: sequential number within the character's own
+           category (registration order), starting at 001 per category.
+           Internal ids / image paths keep the global CHAR_00x value. */
+        function displayNum(c) {
+          var n = 0;
+          for (var i = 0; i < characters.length; i++) {
+            if (characters[i].category !== c.category) continue;
+            n++;
+            if (characters[i].id === c.id) break;
+          }
+          return ("00" + n).slice(-3);
+        }
+        function displayId(c) { return "CHAR_" + displayNum(c); }
         /* deformed (chibi) image path convention: images/char_00x/deformed.png.
            A character shows its image only when `deformed` is registered in its
            data (an assets/ copy is kept for this artifact, mirroring visual.png);
@@ -973,11 +986,11 @@
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "char-cell";
-            btn.setAttribute("aria-label", c.id);
+            btn.setAttribute("aria-label", displayId(c));
             btn.appendChild(makeDeformedFrame(c));
             var num = document.createElement("span");
             num.className = "char-num";
-            num.textContent = c.id.replace("CHAR_", "");
+            num.textContent = displayNum(c);
             btn.appendChild(num);
             btn.addEventListener("click", function () { showDetailView(globalIdx); });
             charGrid.appendChild(btn);
@@ -995,12 +1008,12 @@
             var btn = document.createElement("button");
             btn.type = "button";
             btn.className = "strip-cell";
-            btn.setAttribute("aria-label", c.id);
+            btn.setAttribute("aria-label", displayId(c));
             btn.setAttribute("aria-current", globalIdx === currentChar ? "true" : "false");
             btn.appendChild(makeDeformedFrame(c));
             var num = document.createElement("span");
             num.className = "char-num";
-            num.textContent = c.id.replace("CHAR_", "");
+            num.textContent = displayNum(c);
             btn.appendChild(num);
             btn.addEventListener("click", function () { if (globalIdx !== currentChar) showDetailView(globalIdx); });
             strip.appendChild(btn);
@@ -1041,8 +1054,8 @@
           if (c.name) {
             var q = function (v) { return JSON.stringify(v == null ? "" : String(v)); };
             return [
-              "# " + c.id + ".yaml",
-                "id: " + c.id,
+              "# " + displayId(c) + ".yaml",
+                "id: " + displayId(c),
               "category: " + c.category,
               "name: " + q(c.name),
               "gender: " + c.gender,
@@ -1064,8 +1077,8 @@
             ].join("\n");
           }
           return [
-            "# " + c.id + ".yaml",
-            "id: " + c.id,
+            "# " + displayId(c) + ".yaml",
+            "id: " + displayId(c),
             "category: " + c.category,
             "name: null  # NOT REGISTERED",
             "gender: null  # NOT REGISTERED",
@@ -1106,8 +1119,8 @@
           var key = charService[currentChar];
           var svc = SERVICES[key];
           var d = serviceData(c, key);
-          document.getElementById("detailPath").textContent = c.id + "/";
-          document.getElementById("catPath").textContent = "./" + c.category + "/" + c.id + "/";
+          document.getElementById("detailPath").textContent = displayId(c) + "/";
+          document.getElementById("catPath").textContent = "./" + c.category + "/" + displayId(c) + "/";
           /* main image: exactly 1, neutral visual.png, never switches with NAI / Pix */
           var vFrame = document.getElementById("visualFrame");
           var vImg = document.getElementById("visualImg");
@@ -1118,30 +1131,30 @@
             if (vImg) {
               vImg.onerror = function () { if (vImg.getAttribute("src") !== "assets/" + c.image) vImg.src = "assets/" + c.image; };
               if (vImg.getAttribute("src") !== c.image) vImg.src = c.image;
-              vImg.alt = (c.name || c.id) + " - MAIN IMAGE";
+              vImg.alt = (c.name || displayId(c)) + " - MAIN IMAGE";
               vImg.hidden = false;
             }
             if (vPh) vPh.hidden = true;
             if (vFrame) vFrame.classList.add("has-img");
           } else {
-            document.getElementById("visualName").textContent = c.category + "/" + c.id + "/visual.png";
+            document.getElementById("visualName").textContent = c.category + "/" + displayId(c) + "/visual.png";
             document.getElementById("vfFile").textContent = "visual.png";
             if (vImg) { vImg.hidden = true; vImg.removeAttribute("src"); }
             if (vPh) vPh.hidden = false;
             if (vFrame) vFrame.classList.remove("has-img");
           }
           document.querySelectorAll(".gallery-file").forEach(function (el, i) {
-            el.textContent = c.id + "/gallery/gallery_0" + (i + 1) + ".png";
+            el.textContent = displayId(c) + "/gallery/gallery_0" + (i + 1) + ".png";
           });
           document.getElementById("svcFull").textContent = "= " + svc.full + " (" + svc.short + ")";
           svcBtns.nai.setAttribute("aria-pressed", key === "nai" ? "true" : "false");
           svcBtns.pix.setAttribute("aria-pressed", key === "pix" ? "true" : "false");
           var dvp = document.getElementById("detailViewPath");
-          if (dvp) dvp.textContent = "print-helloworld.com / " + c.category + " / " + c.id + "/";
+          if (dvp) dvp.textContent = "print-helloworld.com / " + c.category + " / " + displayId(c) + "/";
           var cdc = document.getElementById("crumbDetailCat");
           if (cdc) cdc.textContent = "[ " + CATEGORIES[c.category].label + " ]";
           var cdn = document.getElementById("crumbDetailNum");
-          if (cdn) cdn.textContent = "[ " + c.id.replace("CHAR_", "") + " ]";
+          if (cdn) cdn.textContent = "[ " + displayNum(c) + " ]";
           renderStrip();
           var html =
             metaRow("CATEGORY", CATEGORIES[c.category].label) +
@@ -1171,7 +1184,7 @@
           if (cbOutfit) cbOutfit.disabled = isPix ? true : !d.hasOutfit;
           if (cbOther) cbOther.disabled = !d.hasOther;
           if (yamlBody) yamlBody.textContent = buildYaml(c);
-          if (yamlFileName) yamlFileName.textContent = c.id + ".yaml - YAML (ALL DATA)";
+          if (yamlFileName) yamlFileName.textContent = displayId(c) + ".yaml - YAML (ALL DATA)";
           /* type the freshly rendered text out, console-style.
              "full"    = character selected: cat heading, profile and all prompts.
              "prompts" = NAI / Pix switched: only the service label and prompt blocks.
@@ -1249,14 +1262,14 @@
             var url = URL.createObjectURL(blob);
             var a = document.createElement("a");
             a.href = url;
-            a.download = c.id + ".yaml";
+            a.download = displayId(c) + ".yaml";
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
             var original = dlBtn.textContent;
             dlBtn.textContent = "[ SAVED ]";
-            copyStatus.textContent = "Downloaded " + c.id + ".yaml";
+            copyStatus.textContent = "Downloaded " + displayId(c) + ".yaml";
             setTimeout(function () { dlBtn.textContent = original; }, 1600);
           });
         }
