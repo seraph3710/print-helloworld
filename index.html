@@ -529,7 +529,7 @@
           <p class="login-line login-q" id="loginQuestion">&gt; Q: 401 + 400 = ?</p>
           <form class="login-form" id="loginForm" autocomplete="off">
             <label class="login-label" for="loginInput">password:</label>
-            <input class="login-input" id="loginInput" type="password" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="loginError" />
+            <input class="login-input" id="loginInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="loginError" />
           </form>
           <p class="login-error" id="loginError" role="alert" hidden>Access denied.</p>
           <p class="login-note">&gt; enter the answer and press Enter</p>
@@ -1061,11 +1061,27 @@
         var loginForm = document.getElementById("loginForm");
         var loginInput = document.getElementById("loginInput");
         var loginError = document.getElementById("loginError");
+        function toHalfWidth(str) {
+          return (str || "").replace(/[\uFF01-\uFF5E]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); }).replace(/\u3000/g, " ");
+        }
+        if (loginInput) {
+          loginInput.addEventListener("input", function () {
+            var v = loginInput.value;
+            var n = toHalfWidth(v);
+            if (n !== v) {
+              var s = null, e = null;
+              try { s = loginInput.selectionStart; e = loginInput.selectionEnd; } catch (err) {}
+              loginInput.value = n;
+              if (s !== null && e !== null) {
+                try { loginInput.setSelectionRange(s, e); } catch (err2) {}
+              }
+            }
+          });
+        }
         if (loginForm && loginInput) {
           loginForm.addEventListener("submit", function (ev) {
             ev.preventDefault();
-            var v = (loginInput.value || "").replace(/\s+/g, "");
-            v = v.replace(/[\uFF10-\uFF19]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); });
+            var v = toHalfWidth(loginInput.value || "").replace(/\s+/g, "");
             if (v === "801") {
               if (loginError) loginError.hidden = true;
               loginInput.value = "";
