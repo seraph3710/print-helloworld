@@ -940,7 +940,6 @@
             var num = document.createElement("span");
             num.className = "char-num";
             num.textContent = c.id.replace("CHAR_", "");
-            btn.appendChild(frame);
             btn.appendChild(num);
             btn.addEventListener("click", function () { showDetailView(globalIdx); });
             charGrid.appendChild(btn);
