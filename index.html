@@ -369,7 +369,7 @@
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
         <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l ./characters/</p>
         <h2 class="sec-title" id="characters-title">// CHARACTER INDEX</h2>
-        <p class="sec-desc"><span class="gt">&gt;</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の詳細ビューにそのキャラのデータが表示されます。現在は中身が未登録のプレースホルダーのみです。プロフィール（名前／性別／誕生日／年齢／詳細）は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。詳細の下部には、全データを1ファイルにまとめた YAML 表示もあります。</p>
+        <p class="sec-desc"><span class="gt">&gt;</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の詳細ビューにそのキャラのデータが表示されます。現在は中身が未登録のプレースホルダーのみです。プロフィール（名前／性別／誕生日／年齢／詳細）は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。詳細の下部には、全データを1ファイルにまとめた YAML 表示もあります。名前の表示は、元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名をローマ字にしたものだけ（小文字、例：sera）で統一します。</p>
         <p class="ls-head">total <span id="lsTotal">3</span>
 drwxr-xr-x&nbsp;&nbsp;./characters/</p>
         <ul class="ls" id="lsList"></ul>
@@ -393,7 +393,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           </div>
 
           <div class="data-cell">
-            <p class="subhead">&gt; <b>profile.txt</b> <span class="common-note">— 共通情報（NAI / Pix では変わりません）</span></p>
+            <p class="subhead">&gt; <b>profile.txt</b> <span class="common-note">— 共通情報（NAI / Pix では変わりません）／名前は romaji のみ</span></p>
             <table class="meta" aria-label="キャラクターのプロフィール">
               <tbody id="profileBody"></tbody>
             </table>
@@ -442,7 +442,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
               <button type="button" class="copy-btn" id="downloadYaml">[ DOWNLOAD .yaml ]</button>
             </span>
           </div>
-          <p class="yaml-note">&gt; プロフィールと NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。未登録は null / &quot;&quot; で表します。</p>
+          <p class="yaml-note">&gt; プロフィールと NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。未登録は null / &quot;&quot; で表します。name は元の表記を使わず、読みのローマ字（romaji、小文字）のみで登録します。</p>
           <pre class="yaml-body" id="yamlBody" aria-label="選択中のキャラクターのYAML表示"></pre>
         </div>
       </section>
@@ -473,13 +473,13 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
 |     +-- CHAR_002/
 |     +-- CHAR_003/
 +-- assets/</pre>
-        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = トップ（このページ）／ CHAR_001.yaml = そのキャラの全データ（名前・性別・誕生日・年齢・詳細＋NAI / Pix 両方の素体／服装／その他プロンプト）を1ファイルにまとめたもの。詳細下部のYAML表示はこのファイルの中身そのもので、本公開時はこのYAMLを実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます ／ profile.txt = 共通プロフィール（YAMLの該当項目と同じ内容）／ nai/ = NovelAI 用、pix/ = PixAI 用のデータ一式 ／ visual.png = 生成イラスト ／ base_prompt.txt = 素体プロンプト ／ outfit_prompt.txt = 服装プロンプト ／ other_prompt.txt = その他プロンプト ／ assets/ = 共通画像など。</p>
+        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = トップ（このページ）／ CHAR_001.yaml = そのキャラの全データ（名前・性別・誕生日・年齢・詳細＋NAI / Pix 両方の素体／服装／その他プロンプト）を1ファイルにまとめたもの。名前（name）は元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名のローマ字（romaji、小文字、例：sera）だけで登録する。詳細下部のYAML表示はこのファイルの中身そのもので、本公開時はこのYAMLを実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます ／ profile.txt = 共通プロフィール（YAMLの該当項目と同じ内容）／ nai/ = NovelAI 用、pix/ = PixAI 用のデータ一式 ／ visual.png = 生成イラスト ／ base_prompt.txt = 素体プロンプト ／ outfit_prompt.txt = 服装プロンプト ／ other_prompt.txt = その他プロンプト ／ assets/ = 共通画像など。</p>
 
         <p class="cmd-line" style="margin-top:28px;"><span class="ps">user@helloworld:~$</span> cat HOW_TO_ADD.txt</p>
         <h2 class="sec-title">// キャラを1体追加する手順（想定）</h2>
         <ol class="steps">
           <li><span class="st-title">フォルダを作る</span><span class="st-desc"><code class="inline">characters/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
-          <li><span class="st-title">プロフィールを書く</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、名前・性別・誕生日・年齢・詳細（キャラ説明文）を書く。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
+          <li><span class="st-title">プロフィールを書く</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、名前・性別・誕生日・年齢・詳細（キャラ説明文）を書く。名前は元の表記（漢字・ひらがな・カタカナ・アルファベット）を使わず、読み仮名をローマ字にしたものだけ（romaji、小文字、例：sera）で登録する。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
           <li><span class="st-title">絵とプロンプトを入れる</span><span class="st-desc">キャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作り、サービスごとに生成イラストを <code class="inline">visual.png</code>、素体プロンプトを <code class="inline">base_prompt.txt</code>、服装プロンプトを <code class="inline">outfit_prompt.txt</code>、その他プロンプトを <code class="inline">other_prompt.txt</code> に分けて置く。片方のサービスだけでもよく、もう片方は未登録のまま表示される。</span></li>
           <li><span class="st-title">一覧に1行足す</span><span class="st-desc">トップの <code class="inline">ls</code> 一覧にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
         </ol>
@@ -675,7 +675,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           btn.innerHTML =
             '<span class="perm">drwxr-xr-x  </span>' +
             '<span class="ls-name"><span class="dir">' + c.id + '/</span>  ' +
-            '<span class="ls-meta">name: ' + UNSET + '</span></span>' +
+            '<span class="ls-meta">name (romaji): ' + UNSET + '</span></span>' +
             '  <span class="ls-status">[ EMPTY ]</span>';
           btn.addEventListener("click", function () { selectCharacter(idx, true, "full"); });
           li.appendChild(btn);
@@ -702,7 +702,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
             "# " + c.id + ".yaml",
             "# 1キャラ = 1ファイル — このYAMLがそのまま実データになります",
             "id: " + c.id,
-            "name: null  # 未登録",
+            "name: null  # 未登録 — romaji のみ（読みのローマ字表記・小文字、例: sera）",
             "gender: null  # 未登録",
             "birthday: null  # 未登録",
             "age: null  # 未登録",
@@ -749,7 +749,7 @@ drwxr-xr-x&nbsp;&nbsp;./characters/</p>
           var hint = document.getElementById("lsHint");
           if (hint) hint.textContent = c.id + " selected / " + svc.short;
           var html =
-            metaRow("名前", base.name) +
+            metaRow("名前 (romaji)", base.name) +
             metaRow("性別", base.gender) +
             metaRow("誕生日", base.birthday) +
             metaRow("年齢", base.age);
