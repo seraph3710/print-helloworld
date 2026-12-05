@@ -291,6 +291,34 @@
         white-space: pre-wrap; word-break: break-word; color: var(--dim); min-height: 40px;
       }
 
+      /* ---------- gallery : thumbnail frames under the detail grid ---------- */
+      .gallery-section { margin-top: 30px; }
+      .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 10px;
+      }
+      @media (max-width: 560px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+      .thumb-frame {
+        border: 1px solid var(--line-dim);
+        aspect-ratio: 1 / 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        text-align: center;
+        padding: 10px;
+        background-image:
+          repeating-linear-gradient(to right, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
+          repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 4px);
+        image-rendering: pixelated;
+      }
+      .thumb-frame .no-img { font-size: 11px; letter-spacing: .14em; color: var(--dim); }
+      .thumb-cap { font-size: 11px; color: var(--faint); margin: 6px 0 0; word-break: break-all; }
+      .gallery-note { color: var(--faint); font-size: 12.5px; margin: 10px 0 0; max-width: 68ch; }
+
       /* ---------- YAML view : full-width block under the detail grid ---------- */
       .yaml-section { margin-top: 30px; }
       .yaml-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
@@ -370,7 +398,7 @@
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
         <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l <span id="lsCmdPath">./oc/</span></p>
         <h2 class="sec-title" id="characters-title">// OC CHARACTERS</h2>
-        <p class="sec-desc"><span class="gt">&gt;</span> <span id="catDesc">OC (original characters only) の一覧です。</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の DETAIL にそのキャラのデータが表示されます。現在は中身が NOT REGISTERED のプレースホルダーのみです。PROFILE (NAME / GENDER / BIRTHDAY / AGE / DETAIL) は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。DETAIL の下部には、全データを1ファイルにまとめた YAML 表示もあります。NAME の表示は、元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名をローマ字にしたものだけ (小文字, 例: sera) で統一します。</p>
+        <p class="sec-desc"><span class="gt">&gt;</span> <span id="catDesc">OC (original characters only) の一覧です。</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の DETAIL にそのキャラのデータが表示されます。現在は中身が NOT REGISTERED のプレースホルダーのみです。PROFILE (NAME / GENDER / BIRTHDAY / AGE / DETAIL) は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。画像はサービス共通でメイン1枚 (visual.png) のみで、[ NAI | Pix ] を切り替えても画像枠は変わりません。それ以外の画像は DETAIL 内の GALLERY 欄にサムネイルで並びます。NAI は BASE PROMPT / OUTFIT PROMPT / OTHER PROMPT の3欄、Pix は素体と服装をまとめた PROMPT (BASE + OUTFIT) と OTHER PROMPT の2欄です。DETAIL の下部には、全データを1ファイルにまとめた YAML 表示もあります。NAME の表示は、元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名をローマ字にしたものだけ (小文字, 例: sera) で統一します。</p>
         <p class="ls-head">total <span id="lsTotal">2</span>
 <span id="lsHeadPath">drwxr-xr-x&nbsp;&nbsp;./oc/</span></p>
         <ul class="ls" id="lsList"></ul>
@@ -386,11 +414,11 @@
         <p class="detail-path-line">&gt; open <b id="detailPath">CHAR_001/</b> ......... OK</p>
         <div class="detail-body">
           <div class="visual-cell">
-            <div class="visual-frame" role="img" aria-label="CHARACTER IMAGE placeholder. NOT REGISTERED">
+            <div class="visual-frame" role="img" aria-label="MAIN IMAGE placeholder. NOT REGISTERED">
               <span class="no-img">NO IMAGE</span>
-              <span class="vf-note"><span id="vfFile">visual_nai.png</span><br />NOT REGISTERED - VISUAL frame</span>
+              <span class="vf-note"><span id="vfFile">visual.png</span><br />NOT REGISTERED - MAIN IMAGE</span>
             </div>
-            <p class="visual-cap">&gt; <span class="fname" id="visualName">CHAR_001/visual_nai.png</span><br /><span id="visualSvcLabel">NAI ver. (NovelAI)</span> - 白枠内に原寸で表示する想定</p>
+            <p class="visual-cap">&gt; <span class="fname" id="visualName">CHAR_001/visual.png</span><br />MAIN IMAGE - 1枚のみ, サービス別の表記なし / 白枠内に原寸で表示する想定</p>
           </div>
 
           <div class="data-cell">
@@ -407,17 +435,17 @@
               <span class="svc-label">&gt; service:</span><span class="svc-bracket" aria-hidden="true">[</span><button type="button" class="svc-btn" id="svcNai" aria-pressed="true">NAI</button><span class="svc-sep" aria-hidden="true">|</span><button type="button" class="svc-btn" id="svcPix" aria-pressed="false">Pix</button><span class="svc-bracket" aria-hidden="true">]</span><span class="svc-full" id="svcFull">= NovelAI (NAI)</span>
             </div>
 
-            <div class="file-block">
+            <div class="file-block" id="fileBlockBase">
               <div class="file-bar">
-                <span class="fname">base_prompt.txt - BASE PROMPT</span>
+                <span class="fname" id="baseFname">base_prompt.txt - BASE PROMPT</span>
                 <button type="button" class="copy-btn" id="copyBase" disabled>[ COPY ]</button>
               </div>
               <pre class="file-body" id="baseBody"></pre>
             </div>
 
-            <div class="file-block">
+            <div class="file-block" id="fileBlockOutfit">
               <div class="file-bar">
-                <span class="fname">outfit_prompt.txt - OUTFIT PROMPT</span>
+                <span class="fname" id="outfitFname">outfit_prompt.txt - OUTFIT PROMPT</span>
                 <button type="button" class="copy-btn" id="copyOutfit" disabled>[ COPY ]</button>
               </div>
               <pre class="file-body" id="outfitBody"></pre>
@@ -435,6 +463,29 @@
           </div>
         </div>
 
+        <div class="gallery-section">
+          <p class="subhead">&gt; <b>gallery/</b> <span class="common-note">- GALLERY / images other than the main image</span></p>
+          <div class="gallery-grid" id="galleryGrid">
+            <div class="gallery-item">
+              <div class="thumb-frame" role="img" aria-label="GALLERY IMAGE placeholder. NOT REGISTERED"><span class="no-img">NO IMAGE</span></div>
+              <p class="thumb-cap"><span class="gallery-file">CHAR_001/gallery/gallery_01.png</span></p>
+            </div>
+            <div class="gallery-item">
+              <div class="thumb-frame" role="img" aria-label="GALLERY IMAGE placeholder. NOT REGISTERED"><span class="no-img">NO IMAGE</span></div>
+              <p class="thumb-cap"><span class="gallery-file">CHAR_001/gallery/gallery_02.png</span></p>
+            </div>
+            <div class="gallery-item">
+              <div class="thumb-frame" role="img" aria-label="GALLERY IMAGE placeholder. NOT REGISTERED"><span class="no-img">NO IMAGE</span></div>
+              <p class="thumb-cap"><span class="gallery-file">CHAR_001/gallery/gallery_03.png</span></p>
+            </div>
+            <div class="gallery-item">
+              <div class="thumb-frame" role="img" aria-label="GALLERY IMAGE placeholder. NOT REGISTERED"><span class="no-img">NO IMAGE</span></div>
+              <p class="thumb-cap"><span class="gallery-file">CHAR_001/gallery/gallery_04.png</span></p>
+            </div>
+          </div>
+          <p class="gallery-note">&gt; メイン画像以外の画像はここにサムネイル枠で並びます。現在はすべて NOT REGISTERED です。</p>
+        </div>
+
         <div class="yaml-section">
           <div class="yaml-head">
             <span class="yfname" id="yamlFileName">CHAR_001.yaml - YAML (ALL DATA)</span>
@@ -443,7 +494,7 @@
               <button type="button" class="copy-btn" id="downloadYaml">[ DOWNLOAD .yaml ]</button>
             </span>
           </div>
-          <p class="yaml-note">&gt; PROFILE と NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。category には oc / uchiyoso のどちらかが入ります。NOT REGISTERED は null / &quot;&quot; で表します。name は元の表記を使わず、読みのローマ字 (romaji, 小文字) のみで登録します。</p>
+          <p class="yaml-note">&gt; PROFILE と NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。nai は base / outfit / other の3キー、pix は素体と服装を統合した prompt と other の2キーです。images には main (visual.png, 1枚のみ) と gallery (メイン以外の画像) が入ります。category には oc / uchiyoso のどちらかが入ります。NOT REGISTERED は null / &quot;&quot; で表します。name は元の表記を使わず、読みのローマ字 (romaji, 小文字) のみで登録します。</p>
           <pre class="yaml-body" id="yamlBody" aria-label="YAML VIEW OF SELECTED CHARACTER"></pre>
         </div>
       </section>
@@ -461,28 +512,29 @@
 |     +-- CHAR_001/
 |     |     +-- CHAR_001.yaml
 |     |     +-- profile.txt
+|     |     +-- visual.png
+|     |     +-- gallery/
+|     |     |     +-- gallery_01.png
+|     |     |     +-- gallery_02.png
 |     |     +-- nai/
-|     |     |     +-- visual.png
 |     |     |     +-- base_prompt.txt
 |     |     |     +-- outfit_prompt.txt
 |     |     |     +-- other_prompt.txt
 |     |     +-- pix/
-|     |           +-- visual.png
-|     |           +-- base_prompt.txt
-|     |           +-- outfit_prompt.txt
+|     |           +-- prompt.txt
 |     |           +-- other_prompt.txt
 |     +-- CHAR_002/
 +-- uchiyoso/
 |     +-- CHAR_003/
 +-- assets/</pre>
-        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = TOP (このページ) / oc/ = OC, uchiyoso/ = UCHIYOSO のカテゴリフォルダ / CHAR_001.yaml = そのキャラの全データ (CATEGORY / NAME / GENDER / BIRTHDAY / AGE / DETAIL + NAI / Pix 両方の BASE / OUTFIT / OTHER PROMPT) を1ファイルにまとめたもの。NAME (name) は元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名のローマ字 (romaji, 小文字, 例: sera) だけで登録する。DETAIL 下部の YAML 表示はこのファイルの中身そのもので、本公開時はこの YAML を実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます / profile.txt = 共通 PROFILE (YAML の該当項目と同じ内容) / nai/ = NovelAI 用, pix/ = PixAI 用のデータ一式 / visual.png = 生成イラスト (VISUAL) / base_prompt.txt = BASE PROMPT / outfit_prompt.txt = OUTFIT PROMPT / other_prompt.txt = OTHER PROMPT / assets/ = 共通画像など。</p>
+        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = TOP (このページ) / oc/ = OC, uchiyoso/ = UCHIYOSO のカテゴリフォルダ / CHAR_001.yaml = そのキャラの全データ (CATEGORY / NAME / GENDER / BIRTHDAY / AGE / DETAIL + NAI は BASE / OUTFIT / OTHER PROMPT, Pix は PROMPT (BASE + OUTFIT) / OTHER PROMPT) を1ファイルにまとめたもの。NAME (name) は元の漢字・ひらがな・カタカナ・アルファベット表記を使わず、読み仮名のローマ字 (romaji, 小文字, 例: sera) だけで登録する。DETAIL 下部の YAML 表示はこのファイルの中身そのもので、本公開時はこの YAML を実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます / profile.txt = 共通 PROFILE (YAML の該当項目と同じ内容) / nai/ = NovelAI 用, pix/ = PixAI 用のプロンプト一式 / visual.png = メイン画像 (生成イラスト, 1枚のみ, NAI / Pix の区別なし) / gallery/ = メイン以外の画像を入れるフォルダ (DETAIL の GALLERY 欄にサムネイルで表示) / nai/base_prompt.txt = BASE PROMPT / nai/outfit_prompt.txt = OUTFIT PROMPT / nai/other_prompt.txt = OTHER PROMPT / pix/prompt.txt = PROMPT (BASE + OUTFIT, 素体と服装を統合) / pix/other_prompt.txt = OTHER PROMPT / assets/ = 共通画像など。</p>
 
         <p class="cmd-line" style="margin-top:28px;"><span class="ps">user@helloworld:~$</span> cat HOW_TO_ADD.txt</p>
         <h2 class="sec-title">// HOW TO ADD A CHARACTER</h2>
         <ol class="steps">
           <li><span class="st-title">CREATE FOLDER</span><span class="st-desc">カテゴリに合わせて <code class="inline">oc/</code> または <code class="inline">uchiyoso/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
           <li><span class="st-title">WRITE PROFILE</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、NAME / GENDER / BIRTHDAY / AGE / DETAIL (キャラ説明文) を書く。NAME は元の表記 (漢字・ひらがな・カタカナ・アルファベット) を使わず、読み仮名をローマ字にしたものだけ (romaji, 小文字, 例: sera) で登録する。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
-          <li><span class="st-title">ADD VISUAL AND PROMPTS</span><span class="st-desc">キャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作り、サービスごとに生成イラスト (VISUAL) を <code class="inline">visual.png</code>, BASE PROMPT を <code class="inline">base_prompt.txt</code>, OUTFIT PROMPT を <code class="inline">outfit_prompt.txt</code>, OTHER PROMPT を <code class="inline">other_prompt.txt</code> に分けて置く。片方のサービスだけでもよく、もう片方は NOT REGISTERED のまま表示される。</span></li>
+          <li><span class="st-title">ADD IMAGE AND PROMPTS</span><span class="st-desc">メイン画像はキャラフォルダ直下に <code class="inline">visual.png</code> として1枚だけ置く (NAI / Pix の区別はしない)。それ以外の画像は <code class="inline">gallery/</code> フォルダに入れると、DETAIL の GALLERY 欄にサムネイルで並ぶ。プロンプトはキャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作って置く。NAI は BASE PROMPT を <code class="inline">base_prompt.txt</code>, OUTFIT PROMPT を <code class="inline">outfit_prompt.txt</code>, OTHER PROMPT を <code class="inline">other_prompt.txt</code> に分けて置く。Pix は素体と服装を分けず、1つにまとめた PROMPT (BASE + OUTFIT) を <code class="inline">prompt.txt</code>, OTHER PROMPT を <code class="inline">other_prompt.txt</code> に置く。片方のサービスだけでもよく、もう片方は NOT REGISTERED のまま表示される。</span></li>
           <li><span class="st-title">ADD A LINE TO THE LIST</span><span class="st-desc">属するカテゴリの <code class="inline">ls</code> 一覧 (OC CHARACTERS / UCHIYOSO CHARACTERS) にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
         </ol>
       </section>
@@ -665,6 +717,12 @@
 
         function serviceData(c, key) {
           var svc = SERVICES[key];
+          if (key === "pix") {
+            return {
+              prompt: "(NOT REGISTERED) ここに " + c.id + " の Pix (PixAI) 用 PROMPT (BASE + OUTFIT) が入ります。素体と服装は分けず、この1つのプロンプトにまとめます。\n登録されると [ COPY ] ボタンでそのままコピーできます。",
+              other: "(NOT REGISTERED) ここに " + c.id + " の Pix (PixAI) 用 OTHER PROMPT が入ります。"
+            };
+          }
           return {
             base: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 BASE PROMPT が入ります。\n登録されると [ COPY ] ボタンでそのままコピーできます。",
             outfit: "(NOT REGISTERED) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用 OUTFIT PROMPT が入ります。",
@@ -738,13 +796,16 @@
         var baseBody = document.getElementById("baseBody");
         var outfitBody = document.getElementById("outfitBody");
         var otherBody = document.getElementById("otherBody");
+        var baseFname = document.getElementById("baseFname");
+        var fileBlockOutfit = document.getElementById("fileBlockOutfit");
         var yamlBody = document.getElementById("yamlBody");
         var yamlFileName = document.getElementById("yamlFileName");
         var copyStatus = document.getElementById("copyStatus");
 
         /* YAML view: one file per character.
            Structure: id / category / name / gender / birthday / age / detail /
-           prompts: { nai: { base, outfit, other }, pix: { base, outfit, other } }
+           prompts: { nai: { base, outfit, other }, pix: { prompt, other } }
+           Pix combines base + outfit into a single prompt key.
            Unregistered values stay null (profile) or "" (prompts) - no invented data.
            This same text is what a real CHAR_00X.yaml file would contain. */
         function buildYaml(c) {
@@ -758,14 +819,16 @@
             "birthday: null  # NOT REGISTERED",
             "age: null  # NOT REGISTERED",
             'detail: ""  # NOT REGISTERED - DETAIL',
+            "images:",
+            "  main: visual.png  # MAIN IMAGE - only 1, no NAI / Pix label",
+            "  gallery: []  # NOT REGISTERED - GALLERY images",
             "prompts:",
             "  nai:  # NovelAI",
             '    base: ""  # NOT REGISTERED - BASE PROMPT',
             '    outfit: ""  # NOT REGISTERED - OUTFIT PROMPT',
             '    other: ""  # NOT REGISTERED - OTHER PROMPT',
-            "  pix:  # PixAI",
-            '    base: ""  # NOT REGISTERED - BASE PROMPT',
-            '    outfit: ""  # NOT REGISTERED - OUTFIT PROMPT',
+            "  pix:  # PixAI - BASE + OUTFIT combined into one prompt",
+            '    prompt: ""  # NOT REGISTERED - PROMPT (BASE + OUTFIT)',
             '    other: ""  # NOT REGISTERED - OTHER PROMPT'
           ].join("\n");
         }
@@ -791,9 +854,12 @@
           var d = serviceData(c, key);
           document.getElementById("detailPath").textContent = c.id + "/";
           document.getElementById("catPath").textContent = "./" + c.category + "/" + c.id + "/";
-          document.getElementById("visualName").textContent = c.category + "/" + c.id + "/visual_" + key + ".png";
-          document.getElementById("vfFile").textContent = "visual_" + key + ".png";
-          document.getElementById("visualSvcLabel").textContent = svc.short + " ver. (" + svc.full + ")";
+          /* main image: exactly 1, neutral visual.png, never switches with NAI / Pix */
+          document.getElementById("visualName").textContent = c.category + "/" + c.id + "/visual.png";
+          document.getElementById("vfFile").textContent = "visual.png";
+          document.querySelectorAll(".gallery-file").forEach(function (el, i) {
+            el.textContent = c.id + "/gallery/gallery_0" + (i + 1) + ".png";
+          });
           document.getElementById("svcFull").textContent = "= " + svc.full + " (" + svc.short + ")";
           svcBtns.nai.setAttribute("aria-pressed", key === "nai" ? "true" : "false");
           svcBtns.pix.setAttribute("aria-pressed", key === "pix" ? "true" : "false");
@@ -807,8 +873,18 @@
             metaRow("AGE", base.age);
           profileBody.innerHTML = html;
           profileDetail.textContent = base.detail;
-          baseBody.textContent = d.base;
-          outfitBody.textContent = d.outfit;
+          var isPix = key === "pix";
+          if (isPix) {
+            if (baseFname) baseFname.textContent = "prompt.txt - PROMPT (BASE + OUTFIT)";
+            if (fileBlockOutfit) fileBlockOutfit.hidden = true;
+            baseBody.textContent = d.prompt || "";
+            outfitBody.textContent = "";
+          } else {
+            if (baseFname) baseFname.textContent = "base_prompt.txt - BASE PROMPT";
+            if (fileBlockOutfit) fileBlockOutfit.hidden = false;
+            baseBody.textContent = d.base || "";
+            outfitBody.textContent = d.outfit || "";
+          }
           otherBody.textContent = d.other;
           if (yamlBody) yamlBody.textContent = buildYaml(c);
           if (yamlFileName) yamlFileName.textContent = c.id + ".yaml - YAML (ALL DATA)";
@@ -817,25 +893,28 @@
              "prompts" = NAI / Pix switched: only the service label and prompt blocks.
              anything else (first render) shows instantly. */
           if (mode === "full") {
-            startTyping([
+            var fullTargets = [
               document.querySelector("#detail .cmd-line"),
               document.querySelector(".detail-path-line"),
               document.querySelector("#detail .subhead"),
               profileBody,
               profileDetail,
               document.getElementById("svcFull"),
-              baseBody,
-              outfitBody,
-              otherBody,
-              yamlBody
-            ], document.getElementById("detail"));
+              baseFname,
+              baseBody
+            ];
+            if (!isPix) fullTargets.push(outfitBody);
+            fullTargets.push(otherBody, yamlBody);
+            startTyping(fullTargets, document.getElementById("detail"));
           } else if (mode === "prompts") {
-            startTyping([
+            var promptTargets = [
               document.getElementById("svcFull"),
-              baseBody,
-              outfitBody,
-              otherBody
-            ], document.getElementById("detail"));
+              baseFname,
+              baseBody
+            ];
+            if (!isPix) promptTargets.push(outfitBody);
+            promptTargets.push(otherBody);
+            startTyping(promptTargets, document.getElementById("detail"));
           }
         }
 
