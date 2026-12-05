@@ -1,0 +1,825 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>print-helloworld.com</title>
+    <style>
+      :root {
+        --bg: #000000;
+        --fg: #ffffff;
+        --dim: #a8a8a8;
+        --faint: #5f5f5f;
+        --line-dim: #3a3a3a;
+        color-scheme: dark;
+      }
+      * { box-sizing: border-box; border-radius: 0 !important; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        font-family: ui-monospace, "Courier New", "MS Gothic", "Osaka-Mono", monospace;
+        font-size: 14.5px;
+        line-height: 1.65;
+        -webkit-text-size-adjust: 100%;
+        /* very slight phosphor bleed — not a blur filter, just a soft halo */
+        text-shadow: 0 0 1px rgba(255,255,255,.55), 0 0 7px rgba(255,255,255,.10);
+      }
+      /* ---- CRT overlay: thin scanlines + faint vignette, fixed, non-interactive ---- */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        pointer-events: none;
+        background: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 2px,
+          rgba(0,0,0,.28) 2px,
+          rgba(0,0,0,.28) 3px,
+          rgba(255,255,255,.018) 3px,
+          rgba(255,255,255,.018) 4px
+        );
+      }
+      body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        pointer-events: none;
+        background: radial-gradient(ellipse 92% 88% at 50% 46%, transparent 62%, rgba(0,0,0,.38) 88%, rgba(0,0,0,.62) 100%);
+      }
+      ::selection { background: var(--fg); color: var(--bg); text-shadow: none; }
+
+      .wrap {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 28px 18px 72px;
+      }
+      .sep {
+        color: var(--faint);
+        white-space: nowrap;
+        overflow: hidden;
+        margin: 0;
+        font-size: 13px;
+        letter-spacing: 0;
+        user-select: none;
+      }
+
+      /* ---------- boot / top : no box, just text ---------- */
+      .boot { margin-top: 4px; }
+      .boot-head {
+        font-size: 12px;
+        letter-spacing: .06em;
+        color: var(--dim);
+        margin: 0 0 2px;
+      }
+      .boot-lines {
+        margin: 0;
+        font: inherit;
+        font-size: 13.5px;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-all;
+        color: var(--fg);
+      }
+      .boot-lines .dim { color: var(--dim); }
+      .hello {
+        font-size: clamp(21px, 5vw, 32px);
+        line-height: 1.3;
+        margin: 18px 0 2px;
+        font-weight: 700;
+        text-shadow: 0 0 1px rgba(255,255,255,.7), 0 0 10px rgba(255,255,255,.16), 1px 0 0 rgba(255,255,255,.18);
+      }
+      .hello-out {
+        margin: 0;
+        font: inherit;
+        font-size: clamp(21px, 5vw, 32px);
+        font-weight: 700;
+        line-height: 1.3;
+      }
+      .cursor {
+        display: inline-block;
+        width: .62em;
+        height: 1.02em;
+        background: var(--fg);
+        vertical-align: -.13em;
+        margin-left: 3px;
+        animation: blink 1.06s steps(1) infinite;
+      }
+      @keyframes blink { 0%,55%{opacity:1} 56%,100%{opacity:0} }
+      @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+      /* moving cursor shown at the end of the line currently being typed */
+      .type-cursor { margin-left: 2px; }
+      .boot-lines .type-cursor, .file-body .type-cursor { margin-left: 1px; }
+      .boot-note {
+        color: var(--dim);
+        font-size: 13.5px;
+        margin: 18px 0 0;
+        max-width: 64ch;
+      }
+      .boot-note p { margin: 0 0 4px; }
+      .boot-note .gt { color: var(--fg); }
+
+      /* ---------- command nav : plain lines, no buttons/boxes ---------- */
+      nav.cmds { margin: 20px 0 0; }
+      nav.cmds p { margin: 0 0 2px; color: var(--faint); font-size: 12.5px; }
+      nav.cmds a {
+        display: block;
+        color: var(--fg);
+        text-decoration: none;
+        padding: 3px 0;
+        min-height: 32px;
+        font-size: 14px;
+      }
+      nav.cmds a::before { content: "> "; color: var(--dim); }
+      nav.cmds a:hover, nav.cmds a:focus-visible {
+        background: var(--fg);
+        color: var(--bg);
+        outline: none;
+        text-shadow: none;
+      }
+      nav.cmds a:hover::before, nav.cmds a:focus-visible::before { color: var(--bg); }
+
+      /* ---------- sections : prompt line is the heading ---------- */
+      section { margin-top: 52px; }
+      .cmd-line {
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0 0 2px;
+        word-break: break-all;
+      }
+      .cmd-line .ps { color: var(--dim); font-weight: 400; }
+      h2.sec-title {
+        font-size: 12.5px;
+        font-weight: 400;
+        color: var(--faint);
+        letter-spacing: .04em;
+        margin: 0 0 12px;
+      }
+      .sec-desc {
+        color: var(--dim);
+        font-size: 13.5px;
+        margin: 0 0 14px;
+        max-width: 64ch;
+      }
+      .sec-desc .gt { color: var(--fg); }
+
+      /* ---------- ls listing : raw ls output, no box ---------- */
+      .ls-head {
+        font-size: 13px;
+        color: var(--dim);
+        margin: 0 0 2px;
+        white-space: pre-wrap;
+        word-break: break-all;
+      }
+      ul.ls { list-style: none; margin: 0; padding: 0; }
+      button.ls-row {
+        width: 100%;
+        background: none;
+        border: 0;
+        color: var(--fg);
+        font: inherit;
+        font-size: 13.5px;
+        text-align: left;
+        cursor: pointer;
+        padding: 4px 0;
+        min-height: 36px;
+        display: block;
+        white-space: pre-wrap;
+        word-break: break-all;
+        text-shadow: inherit;
+      }
+      button.ls-row::before { content: "  "; }
+      button.ls-row[aria-current="true"]::before { content: "> "; color: var(--fg); }
+      button.ls-row:hover, button.ls-row:focus-visible {
+        background: var(--fg);
+        color: var(--bg);
+        outline: none;
+        text-shadow: none;
+      }
+      button.ls-row:hover *, button.ls-row:focus-visible * { color: var(--bg) !important; }
+      .perm { color: var(--faint); }
+      .ls-name .dir { font-weight: 700; }
+      .ls-meta { color: var(--dim); }
+      .ls-status { color: var(--dim); }
+      @media (max-width: 560px) {
+        .perm { display: none; }
+        .boot-lines { font-size: 12.5px; }
+        body { font-size: 13.5px; }
+      }
+
+      /* ---------- detail : cat output, no window chrome ---------- */
+      .detail-path-line { margin: 0 0 14px; font-size: 13px; color: var(--dim); word-break: break-all; }
+      .detail-path-line b { color: var(--fg); }
+      .detail-body {
+        display: grid;
+        grid-template-columns: 272px 1fr;
+        gap: 28px;
+      }
+      @media (max-width: 680px) { .detail-body { grid-template-columns: 1fr; } }
+      .visual-frame {
+        border: 1px solid var(--fg);
+        aspect-ratio: 4 / 5;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+        padding: 16px;
+        /* faint pixel grid inside the frame */
+        background-image:
+          repeating-linear-gradient(to right, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
+          repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 4px);
+        image-rendering: pixelated;
+      }
+      .visual-frame img { image-rendering: pixelated; max-width: 100%; }
+      .visual-frame .no-img { font-size: 13px; letter-spacing: .18em; }
+      .visual-frame .vf-note { color: var(--dim); font-size: 12px; line-height: 1.6; }
+      .visual-cap { font-size: 12px; color: var(--dim); margin-top: 8px; word-break: break-all; }
+      .visual-cap .fname { color: var(--fg); }
+
+      .data-cell { min-width: 0; }
+      .subhead { font-size: 13px; color: var(--dim); margin: 0 0 8px; }
+      .subhead b { color: var(--fg); font-weight: 700; }
+      .subhead .common-note { color: var(--faint); font-size: 12px; }
+      /* meta as plain key: value text, no table cells/borders */
+      table.meta { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-bottom: 8px; }
+      table.meta th, table.meta td { padding: 1px 0; text-align: left; vertical-align: top; border: 0; background: none; }
+      table.meta th { color: var(--dim); font-weight: 400; white-space: nowrap; width: 1%; padding-right: 14px; }
+      table.meta th::after { content: ":"; }
+      table.meta td { word-break: break-word; }
+      .profile-detail { font-size: 13.5px; margin: 0 0 22px; }
+      .profile-detail .pd-label { color: var(--dim); }
+      .profile-detail .pd-body { color: var(--dim); white-space: pre-wrap; word-break: break-word; margin: 2px 0 0; padding-left: 18px; min-height: 40px; }
+      .unset { color: var(--faint); }
+
+      /* ---------- service switch : [ NAI | Pix ] text toggle ---------- */
+      .svc-switch { display: flex; align-items: center; flex-wrap: wrap; margin: 0 0 16px; font-size: 14px; }
+      .svc-switch .svc-label { color: var(--dim); margin-right: 8px; }
+      .svc-switch .svc-bracket, .svc-switch .svc-sep { color: var(--dim); user-select: none; }
+      button.svc-btn {
+        background: none; border: 0; color: var(--fg); font: inherit; font-size: 14px;
+        padding: 4px 9px; min-height: 32px; cursor: pointer; text-shadow: inherit;
+      }
+      button.svc-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; }
+      button.svc-btn:hover, button.svc-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
+      .svc-switch .svc-full { color: var(--faint); font-size: 12.5px; margin-left: 10px; }
+
+      .file-block { margin-bottom: 20px; }
+      .file-block:last-child { margin-bottom: 0; }
+      .file-bar { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+      .file-bar .fname { font-size: 13.5px; color: var(--fg); }
+      .file-bar .fname::before { content: "> cat "; color: var(--dim); }
+      button.copy-btn {
+        background: none; border: 0; color: var(--fg); font: inherit; font-size: 12.5px;
+        padding: 4px 2px; min-height: 32px; cursor: pointer; text-shadow: inherit;
+      }
+      button.copy-btn:hover, button.copy-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
+      button.copy-btn:disabled { color: var(--faint); cursor: not-allowed; }
+      button.copy-btn:disabled:hover { background: none; color: var(--faint); }
+      .file-body {
+        padding: 2px 0 0 18px; margin: 0; font: inherit; font-size: 13.5px;
+        white-space: pre-wrap; word-break: break-word; color: var(--dim); min-height: 40px;
+      }
+
+      /* ---------- YAML view : full-width block under the detail grid ---------- */
+      .yaml-section { margin-top: 30px; }
+      .yaml-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px 16px; flex-wrap: wrap; }
+      .yaml-head .yfname { font-size: 13.5px; color: var(--fg); word-break: break-all; }
+      .yaml-head .yfname::before { content: "> cat "; color: var(--dim); }
+      .yaml-actions { display: flex; gap: 4px; flex-wrap: wrap; }
+      .yaml-note { color: var(--faint); font-size: 12.5px; margin: 2px 0 6px; max-width: 68ch; }
+      .yaml-body {
+        padding: 2px 0 0 18px; margin: 0; font: inherit; font-size: 13px; line-height: 1.6;
+        white-space: pre-wrap; word-break: break-word; color: var(--dim); min-height: 120px;
+      }
+      .yaml-body .type-cursor { margin-left: 1px; }
+
+      /* ---------- structure / readme : plain text ---------- */
+      .tree {
+        padding: 0; margin: 0; font: inherit; font-size: 13.5px; line-height: 1.6;
+        white-space: pre; overflow-x: auto; color: var(--fg);
+      }
+      .steps { margin: 0; padding: 0; list-style: none; counter-reset: step; }
+      .steps li { padding: 0 0 12px 0; font-size: 13.5px; }
+      .steps li::before { counter-increment: step; content: "> STEP " counter(step, decimal-leading-zero) " — "; color: var(--dim); }
+      .steps .st-title { font-weight: 700; }
+      .steps .st-desc { color: var(--dim); display: block; padding-left: 18px; }
+      code.inline { font-size: .92em; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: var(--faint); white-space: nowrap; }
+
+      /* ---------- footer ---------- */
+      footer { margin-top: 60px; font-size: 12.5px; color: var(--dim); }
+      footer .foot-line { margin: 0 0 4px; word-break: break-all; }
+      footer .fg { color: var(--fg); }
+
+      .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ============ BOOT / TOP ============ -->
+      <header class="boot" aria-label="トップ">
+        <p class="boot-head">PRINT-HELLOWORLD BIOS v0.1.0&nbsp;&nbsp;TTY1 / CRT 80x24 / MONO</p>
+        <p class="sep" aria-hidden="true">================================================================================</p>
+        <pre class="boot-lines" id="bootLines" aria-label="起動ログ"></pre>
+        <p class="hello">&gt; print(&quot;Hello, World!&quot;)</p>
+        <p class="hello-out">Hello, World!</p>
+        <pre class="boot-lines" id="bootLines2">&gt; load character_data/ ......... <span class="dim">OK</span>
+&gt; ls ./characters/ ............. <span class="dim">3 entries</span>
+&gt; ready.</pre>
+        <div class="boot-note">
+          <p><span class="gt">&gt;</span> NovelAI / PixAI で生成したオリジナルキャラクターのビジュアルとプロンプトを保管するアーカイブ。</p>
+          <p><span class="gt">&gt;</span> domain (temporary): print-helloworld.com</p>
+        </div>
+        <nav class="cmds" aria-label="ページ内メニュー">
+          <p># commands ------------------------------------------------</p>
+          <a href="#characters">ls ./characters/</a>
+          <a href="#detail">cat ./characters/CHAR_001</a>
+          <a href="#structure">cat README.txt</a>
+        </nav>
+      </header>
+
+      <!-- ============ CHARACTER LIST ============ -->
+      <section id="characters" aria-labelledby="characters-title">
+        <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
+        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l ./characters/</p>
+        <h2 class="sec-title" id="characters-title">// CHARACTER INDEX</h2>
+        <p class="sec-desc"><span class="gt">&gt;</span> キャラは1体ずつディレクトリとして並ぶ想定の試作枠です。行を選ぶと下の詳細ビューにそのキャラのデータが表示されます。現在は中身が未登録のプレースホルダーのみです。プロフィール（名前／性別／誕生日／年齢／詳細）は共通情報で、プロンプトは [ NAI | Pix ] ボタンでキャラごとにサービス別に切り替えられます。詳細の下部には、全データを1ファイルにまとめた YAML 表示もあります。</p>
+        <p class="ls-head">total <span id="lsTotal">3</span>
+drwxr-xr-x&nbsp;&nbsp;./characters/</p>
+        <ul class="ls" id="lsList"></ul>
+        <p class="sec-desc" style="margin-top:10px;">&gt; <span id="lsHint">CHAR_001 selected</span></p>
+      </section>
+
+      <!-- ============ CHARACTER DETAIL ============ -->
+      <section id="detail" aria-labelledby="detail-title">
+        <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
+        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> cat <span id="catPath">./characters/CHAR_001/</span></p>
+        <h2 class="sec-title" id="detail-title">// CHARACTER DATA</h2>
+
+        <p class="detail-path-line">&gt; open <b id="detailPath">CHAR_001/</b> ......... OK</p>
+        <div class="detail-body">
+          <div class="visual-cell">
+            <div class="visual-frame" role="img" aria-label="キャラクター画像のプレースホルダー枠。画像は未登録です">
+              <span class="no-img">NO IMAGE</span>
+              <span class="vf-note"><span id="vfFile">visual_nai.png</span><br />未登録 — 画像を置く枠</span>
+            </div>
+            <p class="visual-cap">&gt; <span class="fname" id="visualName">CHAR_001/visual_nai.png</span><br /><span id="visualSvcLabel">NAI版（NovelAI）</span> — 白枠内に原寸で表示する想定</p>
+          </div>
+
+          <div class="data-cell">
+            <p class="subhead">&gt; <b>profile.txt</b> <span class="common-note">— 共通情報（NAI / Pix では変わりません）</span></p>
+            <table class="meta" aria-label="キャラクターのプロフィール">
+              <tbody id="profileBody"></tbody>
+            </table>
+            <div class="profile-detail">
+              <span class="pd-label">詳細:</span>
+              <p class="pd-body" id="profileDetail"></p>
+            </div>
+
+            <div class="svc-switch" role="group" aria-label="生成サービスの切り替え（NAI / Pix）">
+              <span class="svc-label">&gt; service:</span><span class="svc-bracket" aria-hidden="true">[</span><button type="button" class="svc-btn" id="svcNai" aria-pressed="true">NAI</button><span class="svc-sep" aria-hidden="true">|</span><button type="button" class="svc-btn" id="svcPix" aria-pressed="false">Pix</button><span class="svc-bracket" aria-hidden="true">]</span><span class="svc-full" id="svcFull">= NovelAI (NAI)</span>
+            </div>
+
+            <div class="file-block">
+              <div class="file-bar">
+                <span class="fname">base_prompt.txt — 素体プロンプト</span>
+                <button type="button" class="copy-btn" id="copyBase" disabled>[ COPY ]</button>
+              </div>
+              <pre class="file-body" id="baseBody"></pre>
+            </div>
+
+            <div class="file-block">
+              <div class="file-bar">
+                <span class="fname">outfit_prompt.txt — 服装プロンプト</span>
+                <button type="button" class="copy-btn" id="copyOutfit" disabled>[ COPY ]</button>
+              </div>
+              <pre class="file-body" id="outfitBody"></pre>
+            </div>
+
+            <div class="file-block">
+              <div class="file-bar">
+                <span class="fname">other_prompt.txt — その他プロンプト</span>
+                <button type="button" class="copy-btn" id="copyOther" disabled>[ COPY ]</button>
+              </div>
+              <pre class="file-body" id="otherBody"></pre>
+            </div>
+
+            <p class="sr-only" role="status" id="copyStatus"></p>
+          </div>
+        </div>
+
+        <div class="yaml-section">
+          <div class="yaml-head">
+            <span class="yfname" id="yamlFileName">CHAR_001.yaml — YAML形式（全データ）</span>
+            <span class="yaml-actions">
+              <button type="button" class="copy-btn" id="copyYaml">[ COPY YAML ]</button>
+              <button type="button" class="copy-btn" id="downloadYaml">[ DOWNLOAD .yaml ]</button>
+            </span>
+          </div>
+          <p class="yaml-note">&gt; プロフィールと NAI / Pix 両方のプロンプトを1ファイルにまとめた表示です。切り替えに関係なく全サービス分を含みます。未登録は null / &quot;&quot; で表します。</p>
+          <pre class="yaml-body" id="yamlBody" aria-label="選択中のキャラクターのYAML表示"></pre>
+        </div>
+      </section>
+
+      <!-- ============ STRUCTURE / README ============ -->
+      <section id="structure" aria-labelledby="structure-title">
+        <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
+        <p class="cmd-line"><span class="ps">user@helloworld:~$</span> cat README.txt</p>
+        <h2 class="sec-title" id="structure-title">// SITE STRUCTURE — 静的ファイル構成</h2>
+        <p class="sec-desc"><span class="gt">&gt;</span> この試作は単一の HTML ファイルで動いています。本公開時は下のようなフォルダ構成に分けると、そのまま GitHub Pages / Cloudflare Pages に置けて、ホスティング先を変えてもファイルごと移せます。</p>
+        <pre class="tree">print-helloworld.com/
+|
++-- index.html
++-- characters/
+|     +-- CHAR_001/
+|     |     +-- CHAR_001.yaml
+|     |     +-- profile.txt
+|     |     +-- nai/
+|     |     |     +-- visual.png
+|     |     |     +-- base_prompt.txt
+|     |     |     +-- outfit_prompt.txt
+|     |     |     +-- other_prompt.txt
+|     |     +-- pix/
+|     |           +-- visual.png
+|     |           +-- base_prompt.txt
+|     |           +-- outfit_prompt.txt
+|     |           +-- other_prompt.txt
+|     +-- CHAR_002/
+|     +-- CHAR_003/
++-- assets/</pre>
+        <p class="sec-desc" style="margin-top:12px;">&gt; index.html = トップ（このページ）／ CHAR_001.yaml = そのキャラの全データ（名前・性別・誕生日・年齢・詳細＋NAI / Pix 両方の素体／服装／その他プロンプト）を1ファイルにまとめたもの。詳細下部のYAML表示はこのファイルの中身そのもので、本公開時はこのYAMLを実データとして置き、サイト側はそれを読み込んで表示を生成する形にできます ／ profile.txt = 共通プロフィール（YAMLの該当項目と同じ内容）／ nai/ = NovelAI 用、pix/ = PixAI 用のデータ一式 ／ visual.png = 生成イラスト ／ base_prompt.txt = 素体プロンプト ／ outfit_prompt.txt = 服装プロンプト ／ other_prompt.txt = その他プロンプト ／ assets/ = 共通画像など。</p>
+
+        <p class="cmd-line" style="margin-top:28px;"><span class="ps">user@helloworld:~$</span> cat HOW_TO_ADD.txt</p>
+        <h2 class="sec-title">// キャラを1体追加する手順（想定）</h2>
+        <ol class="steps">
+          <li><span class="st-title">フォルダを作る</span><span class="st-desc"><code class="inline">characters/</code> の中に次の番号で <code class="inline">CHAR_00X/</code> を作る。</span></li>
+          <li><span class="st-title">プロフィールを書く</span><span class="st-desc">キャラフォルダ直下に <code class="inline">profile.txt</code> を置き、名前・性別・誕生日・年齢・詳細（キャラ説明文）を書く。これは NAI / Pix 共通の情報で、切り替えでは変わらない。あわせて <code class="inline">CHAR_00X.yaml</code> に同じ内容と両サービスのプロンプトをまとめると、1ファイルでキャラデータが完結する。</span></li>
+          <li><span class="st-title">絵とプロンプトを入れる</span><span class="st-desc">キャラフォルダの中に <code class="inline">nai/</code> と <code class="inline">pix/</code> を作り、サービスごとに生成イラストを <code class="inline">visual.png</code>、素体プロンプトを <code class="inline">base_prompt.txt</code>、服装プロンプトを <code class="inline">outfit_prompt.txt</code>、その他プロンプトを <code class="inline">other_prompt.txt</code> に分けて置く。片方のサービスだけでもよく、もう片方は未登録のまま表示される。</span></li>
+          <li><span class="st-title">一覧に1行足す</span><span class="st-desc">トップの <code class="inline">ls</code> 一覧にそのキャラの行を追加すれば公開完了。データベースは使わない。</span></li>
+        </ol>
+      </section>
+
+      <!-- ============ FOOTER ============ -->
+      <footer>
+        <p class="sep" aria-hidden="true">================================================================================</p>
+        <p class="foot-line"><span class="fg">print-helloworld.com</span> — 仮ドメイン / 試作版 v0.1.0</p>
+        <p class="foot-line">&gt; EOF<span class="cursor" aria-hidden="true"></span></p>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- typewriter engine ----------
+           Types existing text node by node, so markup and styling are preserved.
+           Fast: a few characters per tick, with only a short pause between blocks,
+           so even long prompt text finishes quickly. A click / tap anywhere skips
+           straight to the full text. Starting a new sequence cancels the old one,
+           and prefers-reduced-motion always shows the full text immediately. */
+        var typeCursor = document.createElement("span");
+        typeCursor.className = "cursor type-cursor";
+        typeCursor.setAttribute("aria-hidden", "true");
+        var typeGen = 0;
+        var typeTimer = null;
+        var activeType = null;
+
+        function placeCursorAfter(node) {
+          if (node && node.parentNode) node.parentNode.insertBefore(typeCursor, node.nextSibling);
+        }
+        function clearBusy() {
+          var det = document.getElementById("detail");
+          if (det) det.removeAttribute("aria-busy");
+        }
+        function finishActiveType() {
+          if (!activeType) return;
+          var s = activeType;
+          activeType = null;
+          typeGen++;
+          if (typeTimer) { clearTimeout(typeTimer); typeTimer = null; }
+          s.jobs.forEach(function (job) {
+            job.nodes.forEach(function (o) { o.node.textContent = o.text; });
+          });
+          var lastJob = s.jobs[s.jobs.length - 1];
+          if (lastJob && lastJob.nodes.length) placeCursorAfter(lastJob.nodes[lastJob.nodes.length - 1].node);
+          clearBusy();
+        }
+        function startTyping(elements, busyEl) {
+          finishActiveType();
+          if (reduceMotion) return;
+          var jobs = [];
+          elements.forEach(function (el) {
+            if (!el) return;
+            var nodes = [];
+            var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+            var n;
+            while ((n = walker.nextNode())) {
+              if (n.textContent.length > 0) nodes.push({ node: n, text: n.textContent });
+            }
+            if (nodes.length) {
+              nodes.forEach(function (o) { o.node.textContent = ""; });
+              jobs.push({ el: el, nodes: nodes });
+            }
+          });
+          if (!jobs.length) return;
+          var gen = ++typeGen;
+          var state = { gen: gen, jobs: jobs, ji: 0, ni: 0, ci: 0 };
+          activeType = state;
+          if (busyEl) busyEl.setAttribute("aria-busy", "true");
+          function done() {
+            if (activeType === state) activeType = null;
+            var lastJob = jobs[jobs.length - 1];
+            if (lastJob && lastJob.nodes.length) placeCursorAfter(lastJob.nodes[lastJob.nodes.length - 1].node);
+            if (busyEl) busyEl.removeAttribute("aria-busy");
+          }
+          function step() {
+            if (!activeType || activeType.gen !== gen) return;
+            var budget = 4; /* characters per tick */
+            while (budget > 0) {
+              var job = jobs[state.ji];
+              if (!job) { done(); return; }
+              var item = job.nodes[state.ni];
+              if (!item) {
+                state.ji++; state.ni = 0; state.ci = 0;
+                if (state.ji >= jobs.length) { done(); return; }
+                var nj = jobs[state.ji];
+                if (nj && nj.nodes.length) placeCursorAfter(nj.nodes[0].node);
+                typeTimer = setTimeout(step, 45); /* short pause between blocks / lines */
+                return;
+              }
+              var take = Math.min(budget, item.text.length - state.ci);
+              state.ci += take; budget -= take;
+              item.node.textContent = item.text.slice(0, state.ci);
+              placeCursorAfter(item.node);
+              if (state.ci >= item.text.length) { state.ni++; state.ci = 0; }
+            }
+            typeTimer = setTimeout(step, 12);
+          }
+          var firstJob = jobs[0];
+          if (firstJob && firstJob.nodes.length) placeCursorAfter(firstJob.nodes[0].node);
+          typeTimer = setTimeout(step, 12);
+        }
+        /* click / tap anywhere: skip the running typing and show everything */
+        document.addEventListener("pointerdown", function () {
+          if (activeType) finishActiveType();
+        });
+
+        var bootEl = document.getElementById("bootLines");
+        var bootText = [
+          "> PRINT-HELLOWORLD BIOS v0.1.0",
+          "> SYSTEM BOOT ................ OK",
+          "> MEMORY CHECK 640K .......... OK",
+          "> DISPLAY: CRT / MONO ........ OK",
+          "> SCANLINE ................... ON",
+          "> FONT: MONOSPACE ............ OK",
+          "> COLOR: #000 / #fff ......... OK",
+          "> TTY1 ....................... READY"
+        ].join("\n");
+        if (bootEl) bootEl.textContent = bootText;
+        var boot2El = document.getElementById("bootLines2");
+        if (reduceMotion) {
+          if (boot2El) boot2El.appendChild(typeCursor);
+        } else {
+          startTyping([
+            bootEl,
+            document.querySelector(".hello"),
+            document.querySelector(".hello-out"),
+            boot2El
+          ], null);
+        }
+
+        var UNSET = "--- 未登録 ---";
+        var characters = [{ id: "CHAR_001" }, { id: "CHAR_002" }, { id: "CHAR_003" }];
+
+        /* services: NAI (NovelAI) / Pix (PixAI).
+           Only the three prompt blocks switch per service; the profile is common. */
+        var SERVICES = {
+          nai: { short: "NAI", full: "NovelAI" },
+          pix: { short: "Pix", full: "PixAI" }
+        };
+
+        function serviceData(c, key) {
+          var svc = SERVICES[key];
+          return {
+            base: "(未登録) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用・素体プロンプトが入ります。\n登録されると [ COPY ] ボタンでそのままコピーできます。",
+            outfit: "(未登録) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用・服装プロンプトが入ります。",
+            other: "(未登録) ここに " + c.id + " の " + svc.short + " (" + svc.full + ") 用・その他プロンプトが入ります。"
+          };
+        }
+        function placeholderFor(c) {
+          return {
+            id: c.id, name: UNSET, gender: UNSET, birthday: UNSET, age: UNSET,
+            detail: "(未登録) キャラの詳細（説明文）が入ります。"
+          };
+        }
+
+        var lsList = document.getElementById("lsList");
+        document.getElementById("lsTotal").textContent = String(characters.length);
+        var rows = [];
+        characters.forEach(function (c, idx) {
+          var li = document.createElement("li");
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "ls-row";
+          btn.setAttribute("aria-current", idx === 0 ? "true" : "false");
+          btn.innerHTML =
+            '<span class="perm">drwxr-xr-x  </span>' +
+            '<span class="ls-name"><span class="dir">' + c.id + '/</span>  ' +
+            '<span class="ls-meta">name: ' + UNSET + '</span></span>' +
+            '  <span class="ls-status">[ EMPTY ]</span>';
+          btn.addEventListener("click", function () { selectCharacter(idx, true, "full"); });
+          li.appendChild(btn);
+          lsList.appendChild(li);
+          rows.push(btn);
+        });
+
+        var profileBody = document.getElementById("profileBody");
+        var profileDetail = document.getElementById("profileDetail");
+        var baseBody = document.getElementById("baseBody");
+        var outfitBody = document.getElementById("outfitBody");
+        var otherBody = document.getElementById("otherBody");
+        var yamlBody = document.getElementById("yamlBody");
+        var yamlFileName = document.getElementById("yamlFileName");
+        var copyStatus = document.getElementById("copyStatus");
+
+        /* YAML view: one file per character.
+           Structure: id / name / gender / birthday / age / detail /
+           prompts: { nai: { base, outfit, other }, pix: { base, outfit, other } }
+           Unregistered values stay null (profile) or "" (prompts) — no invented data.
+           This same text is what a real CHAR_00X.yaml file would contain. */
+        function buildYaml(c) {
+          return [
+            "# " + c.id + ".yaml",
+            "# 1キャラ = 1ファイル — このYAMLがそのまま実データになります",
+            "id: " + c.id,
+            "name: null  # 未登録",
+            "gender: null  # 未登録",
+            "birthday: null  # 未登録",
+            "age: null  # 未登録",
+            'detail: ""  # 未登録 — キャラの詳細（説明文）',
+            "prompts:",
+            "  nai:  # NovelAI",
+            '    base: ""  # 未登録 — 素体プロンプト',
+            '    outfit: ""  # 未登録 — 服装プロンプト',
+            '    other: ""  # 未登録 — その他プロンプト',
+            "  pix:  # PixAI",
+            '    base: ""  # 未登録 — 素体プロンプト',
+            '    outfit: ""  # 未登録 — 服装プロンプト',
+            '    other: ""  # 未登録 — その他プロンプト'
+          ].join("\n");
+        }
+
+        function metaRow(label, value) {
+          var cell = value === UNSET ? '<span class="unset">' + value + '</span>' : value;
+          return '<tr><th scope="row">' + label + '</th><td>' + cell + '</td></tr>';
+        }
+
+        var currentChar = 0;
+        /* the selected service is remembered per character */
+        var charService = characters.map(function () { return "nai"; });
+        var svcBtns = {
+          nai: document.getElementById("svcNai"),
+          pix: document.getElementById("svcPix")
+        };
+
+        function renderDetail(mode) {
+          var c = characters[currentChar];
+          var base = placeholderFor(c);
+          var key = charService[currentChar];
+          var svc = SERVICES[key];
+          var d = serviceData(c, key);
+          document.getElementById("detailPath").textContent = c.id + "/";
+          document.getElementById("catPath").textContent = "./characters/" + c.id + "/";
+          document.getElementById("visualName").textContent = c.id + "/visual_" + key + ".png";
+          document.getElementById("vfFile").textContent = "visual_" + key + ".png";
+          document.getElementById("visualSvcLabel").textContent = svc.short + "版（" + svc.full + "）";
+          document.getElementById("svcFull").textContent = "= " + svc.full + " (" + svc.short + ")";
+          svcBtns.nai.setAttribute("aria-pressed", key === "nai" ? "true" : "false");
+          svcBtns.pix.setAttribute("aria-pressed", key === "pix" ? "true" : "false");
+          var hint = document.getElementById("lsHint");
+          if (hint) hint.textContent = c.id + " selected / " + svc.short;
+          var html =
+            metaRow("名前", base.name) +
+            metaRow("性別", base.gender) +
+            metaRow("誕生日", base.birthday) +
+            metaRow("年齢", base.age);
+          profileBody.innerHTML = html;
+          profileDetail.textContent = base.detail;
+          baseBody.textContent = d.base;
+          outfitBody.textContent = d.outfit;
+          otherBody.textContent = d.other;
+          if (yamlBody) yamlBody.textContent = buildYaml(c);
+          if (yamlFileName) yamlFileName.textContent = c.id + ".yaml — YAML形式（全データ）";
+          /* type the freshly rendered text out, console-style.
+             "full"    = character selected: cat heading, profile and all prompts.
+             "prompts" = NAI / Pix switched: only the service label and prompt blocks.
+             anything else (first render) shows instantly. */
+          if (mode === "full") {
+            startTyping([
+              document.querySelector("#detail .cmd-line"),
+              document.querySelector(".detail-path-line"),
+              document.querySelector("#detail .subhead"),
+              profileBody,
+              profileDetail,
+              document.getElementById("svcFull"),
+              baseBody,
+              outfitBody,
+              otherBody,
+              yamlBody
+            ], document.getElementById("detail"));
+          } else if (mode === "prompts") {
+            startTyping([
+              document.getElementById("svcFull"),
+              baseBody,
+              outfitBody,
+              otherBody
+            ], document.getElementById("detail"));
+          }
+        }
+
+        function selectCharacter(idx, scroll, mode) {
+          currentChar = idx;
+          rows.forEach(function (r, i) { r.setAttribute("aria-current", i === idx ? "true" : "false"); });
+          renderDetail(mode || "none");
+          if (scroll) {
+            document.getElementById("detail").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          }
+        }
+
+        function setService(key) {
+          if (!SERVICES[key]) return;
+          charService[currentChar] = key;
+          renderDetail("prompts");
+        }
+        svcBtns.nai.addEventListener("click", function () { setService("nai"); });
+        svcBtns.pix.addEventListener("click", function () { setService("pix"); });
+
+        function wireCopy(btnId, bodyEl) {
+          var btn = document.getElementById(btnId);
+          if (!btn || btn.disabled) return;
+          btn.addEventListener("click", function () {
+            var text = bodyEl.textContent;
+            function done() {
+              var original = btn.textContent;
+              btn.textContent = "[ COPIED ]";
+              copyStatus.textContent = "コピーしました";
+              setTimeout(function () { btn.textContent = original; }, 1600);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, done);
+            } else {
+              var ta = document.createElement("textarea");
+              ta.value = text;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand("copy"); } catch (e) {}
+              document.body.removeChild(ta);
+              done();
+            }
+          });
+        }
+        wireCopy("copyBase", baseBody);
+        wireCopy("copyOutfit", outfitBody);
+        wireCopy("copyOther", otherBody);
+        /* YAML copy is wired and enabled: copying the placeholder doubles as
+           copying the template a real CHAR_00X.yaml would start from. */
+        wireCopy("copyYaml", yamlBody);
+
+        var dlBtn = document.getElementById("downloadYaml");
+        if (dlBtn && yamlBody) {
+          dlBtn.addEventListener("click", function () {
+            var c = characters[currentChar];
+            var blob = new Blob([yamlBody.textContent], { type: "text/yaml;charset=utf-8" });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement("a");
+            a.href = url;
+            a.download = c.id + ".yaml";
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            var original = dlBtn.textContent;
+            dlBtn.textContent = "[ SAVED ]";
+            copyStatus.textContent = c.id + ".yaml をダウンロードしました";
+            setTimeout(function () { dlBtn.textContent = original; }, 1600);
+          });
+        }
+
+        selectCharacter(0, false);
+      })();
+    </script>
+  </body>
+</html>
