@@ -632,7 +632,7 @@
         <div class="char-grid" id="charGrid"></div>
         <div class="list-footer">
           <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
-          <button type="button" class="list-top-btn" data-back-top>[ TOP ]</button>
+          <button type="button" class="list-top-btn" data-scroll-top>[ TOP ]</button>
         </div>
       </section>
       </div><!-- /#view-list -->
@@ -1167,6 +1167,9 @@
           b.addEventListener("click", function () { setNoticeLang(b.getAttribute("data-lang")); });
         });
         document.querySelectorAll("[data-back-top]").forEach(function(b){ b.addEventListener("click", showTop); });
+        /* the [ TOP ] button at the bottom of a list page scrolls back to
+           the top of that same list page -- it does NOT leave for site TOP */
+        document.querySelectorAll("[data-scroll-top]").forEach(function(b){ b.addEventListener("click", function () { scrollTopSoon(); }); });
         document.querySelectorAll("[data-back-list]").forEach(function(b){ b.addEventListener("click", backToList); });
         document.querySelectorAll("[data-crumb-top]").forEach(function(b){ b.addEventListener("click", showTop); });
         document.querySelectorAll("[data-crumb-list]").forEach(function(b){ b.addEventListener("click", backToList); });
