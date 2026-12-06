@@ -2,7 +2,8 @@
   print-helloworld.com - CHARACTER DATA
   -------------------------------------
   All character entries live in this file: profile, NAI / Pix prompts,
-  image paths, gallery and (for uchiyoso) personality / speech / relations.
+  image paths, gallery and (for uchiyoso) height / weight / zodiac /
+  personality / speech / other / relations.
   index.html loads this file with <script src="characters.js"> and renders
   window.CHARACTERS_DATA. To add or edit a character, edit this file only.
 
@@ -147,5 +148,5 @@ window.CHARACTERS_DATA = [
             deformed: "images/char_019/deformed.jpg",
             nai: { base: "boy, adult male, slim athletic build, slight muscle, toned body, slender physique, broad shoulders, thick neck, adam's apple, pale skin, youthful face, large eyes, half-lidded eyes, blue eyes, long eyelashes, puffy lips, shiny lips, thick, silky, dark midnight-black hair with subtle navy-blue undertones, straight hair, long bangs, 1.5::long sidelocks ::, single hair bun, shaved nape, widow's peak, curtained hair, parted bangs, silver nose bridge piercing, thick black horseshoe septum ring, large black stretched ear plugs, ", outfit: "black leather choker, spiked choker, large silver flesh tunnels, open stretched earlobe holes, see-through holes, slightly, worn black suit, black slacks, black necktie, white dress shirt, white feather angel wings strapped to the back, thin white shoulder straps, cheap costume wings, high tops, platform footwear, holographic footwear, iridescent, thick platform soles, rainbow reflective sheen,", other: "" },
             pix: { prompt: "", other: "" } },
-          { id: "CHAR_004", category: "uchiyoso", personality: "", speech: "", relations: [] }
+          { id: "CHAR_004", category: "uchiyoso", height: "", weight: "", zodiac: "", personality: "", speech: "", other: "", relations: [] }
         ];
