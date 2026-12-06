@@ -148,5 +148,14 @@ window.CHARACTERS_DATA = [
             deformed: "images/char_019/deformed.jpg",
             nai: { base: "boy, adult male, slim athletic build, slight muscle, toned body, slender physique, broad shoulders, thick neck, adam's apple, pale skin, youthful face, large eyes, half-lidded eyes, blue eyes, long eyelashes, puffy lips, shiny lips, thick, silky, dark midnight-black hair with subtle navy-blue undertones, straight hair, long bangs, 1.5::long sidelocks ::, single hair bun, shaved nape, widow's peak, curtained hair, parted bangs, silver nose bridge piercing, thick black horseshoe septum ring, large black stretched ear plugs, ", outfit: "black leather choker, spiked choker, large silver flesh tunnels, open stretched earlobe holes, see-through holes, slightly, worn black suit, black slacks, black necktie, white dress shirt, white feather angel wings strapped to the back, thin white shoulder straps, cheap costume wings, high tops, platform footwear, holographic footwear, iridescent, thick platform soles, rainbow reflective sheen,", other: "" },
             pix: { prompt: "", other: "" } },
-          { id: "CHAR_004", category: "uchiyoso", height: "", weight: "", zodiac: "", personality: "", speech: "", other: "", relations: [] }
+          { id: "CHAR_004", category: "uchiyoso",
+            name: "十朱 鱶(toake fuka)", gender: "male", birthday: "02/22", age: "25歳(虎でいうと3歳)",
+            height: "214cm", weight: "142kg", zodiac: "うお座",
+            detail: "ホワイトタイガー(white tiger)の獣人。特殊部隊に所属している",
+            personality: "明るく人見知りしない", speech: "少しぶっきらぼうに話す", other: "若い頃は荒れていた",
+            relations: [{ name: "斎さん", text: "一目惚れ。どうしようもなく大好きで斎さんの格好良さや可愛さに悶える日々。でも格好いい自分も見てほしくて密かに奮闘してる" }],
+            image: "images/char_004/visual.jpg",
+            deformed: "images/char_004/deformed.jpg",
+            nai: { base: "boy, young male, handsome, white tiger, tiger boy, tall male, athletic build, thick torso, long torso, broad shoulders, fair skin, thick neck, adam's apple, sculpted chest, 1.5::large pectorals ::, abs, biceps, well-defined face, thin eyebrows, black eyebrows, short hair, fluffy hair, big hair, white hair, black streaked hair, asymmetrical sidelocks, hair intakes, white tiger ears, tiger ears, animal ears, white tiger tail, tiger tail, fluffy tail, cat eyes, black eyes, slanted eyes, aegyo sal, black eyeliner, freckles, scars, old scars, scarred face, scarred body,  ", outfit: "oversized clothes, white t-shirt, long legs, jeans, black high tops, ", other: "" },
+            pix: { prompt: "", other: "" } }
         ];
