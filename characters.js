@@ -167,5 +167,15 @@ window.CHARACTERS_DATA = [
             image: "images/char_020/visual.jpg",
             deformed: "images/char_020/deformed.jpg",
             nai: { base: "boy, adult male, 1.5::tall male, muscular male, bara, massive build, towering physique, bulky, wide frame, heavy build ::, 1.7::thick torso ::, long torso, thick arms, muscular arms, powerful arms, biceps, broad shoulders, thick neck, adam's apple, 1.7::sculpted chest, large pectorals ::, abs, slight body fat, soft stomach, long legs, muscular legs, thick thighs, wide hips, an abnormally large overall silhouette, chest arms and torso far wider than a normal man, dark skin, tan, beige hair, spiked hair, long bangs, hair over one eye, eyes visible through hair, shaved nape, straight hair, attractive, elegant, almond eyes, aegyo sal, blonde eyebrows, sanpaku, black eyes, industrial piercing, tragus piercing, snug piercing, ", outfit: "navy double-breasted suit, white shirt, black necktie, tied necktie, silver collar tips, black oxford shoes, ", other: "finger tattoo, bonji tattoo, bonji on all fingers, " },
-            pix: { prompt: "", other: "" } }
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_021", category: "uchiyoso",
+            name: "楼々(ruru)", gender: "female", birthday: "???", age: "ありがたい歳",
+            height: "???", weight: "???", zodiac: "???",
+            detail: "毘楼勒叉天(びるろくしゃてん)のお姉さん。帝釈天の釈様の元で、毘沙門天の毘々(びび)と一緒に働いている。",
+            personality: "明るくマイペースで忖度しない", speech: "穏やかに話す", other: "別名、増長天(ぞうじょうてん)の主なご利益は、五穀豊穣、万物の成長、智慧や福徳の増大、そして国家・社会の繁栄",
+            relations: [{ name: "びび", text: "同い年の四天王だが、毘沙門天としてのパワーを持て余しがちなびびが煩わしくも可愛くて仕方がない。ついつい喧嘩をふっかけてしまうのは親愛の裏返し" }],
+            image: "images/char_021/visual.jpg",
+            deformed: "images/char_021/deformed.jpg",
+            nai: { base: "girl, adult female, tall female, slender, soft body, huge breasts, dark skin, red hair, long hair, high ponytail, liquid hair, long bangs, flipped bangs, hair intakes, gradient hair, blue tips, multicolored hair, red to blue gradient hair, hair fading from red to blue, mature face, smug, almond eyes, large eyes, tareme, black eyes, spiral eyes, thick lips, black lips, ", outfit: "white Japanese kimono top, wide kimono sleeves, overlapping collar, fitted waist, black fitted leather miniskirt, glossy black leather, multiple black leather belts, layered waist belts, crisscrossing hip straps, multiple thigh garter belts, layered harness straps, dangling belt ends, metal rings, ornate gold buckles, traditional Japanese high geta, tall wooden platform geta, elevated wooden soles, thick wooden platform under the feet, three separate wooden teeth under each geta, black thong straps between the toes, bare toes visible, both geta fully visible, gold spiked rings around wrists and ankles, metallic gold studded cuffs, sharp conical spikes protruding outward, ornate golden spiked accessories, ", other: "" },
+            pix: { prompt: "holding sword, one hand holding sword, ornate sword, jeweled sword, golden hilt", other: "" } }
         ];
