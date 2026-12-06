@@ -97,5 +97,12 @@ window.CHARACTERS_DATA = [
             deformed: "images/char_013/deformed.jpg",
             nai: { base: "girl, young, tall, lean muscular build, pale skin, wide hips, thick thighs, large butt, long legs, wide pelvis, hip bones, beautiful, seductive, oval face, defined facial features, v-shaped face, small chin, delicate face, small nose, full lips, tsurime, makeup, flawless dewy skin, soft pink blush, aegyo sal, shimmering eyeshadow, cat eyeliner, long curled eyelashes, soft nose contour, glossy lips, gradient lips, cherry red lips, inverted bob, jet-black hair, glowing crimson eyes, crimson eyes, menacing eyes, calm stern expression, huge breasts, massive chest, curvy, rabbit personification, large black rabbit ears, upright ears, fluffy white ear fluff, ", outfit: "military uniform, cobalt blue and snow white military uniform, silver embroidery, high collar, a single iron cross brooch at the center of the high collar, snow white epaulettes, furisode sleeves, cavalry breeches, black leather breeches, tight-fitting, knee-high leather boots, white gloves,", other: "" },
             pix: { prompt: "", other: "" } },
+          { id: "CHAR_014", category: "oc",
+            name: "はぜ(haze)", gender: "female", birthday: "???", age: "???",
+            detail: "鮫(shark)の獣人お姉さん。自由に生きることが生きがい",
+            image: "images/char_014/visual.jpg",
+            deformed: "images/char_014/deformed.jpg",
+            nai: { base: "girl, mature female, tall, dark skin, human face, androgynous, youthful face, elegant, seductive, muscular, slightly chubby, voluptuous, curvy, broad shoulders, thick neck, adam's apple, long torso, thick torso, long legs, muscular legs, buzz cut, blue hair, thin black eyebrows, droopy eyebrows, furrowed brows, tsurime, aegyo sal, black eyes, big eyes, round eyes, sharp teeth, jagged teeth, neck gills, large dorsal fin from back, dorsal fin, shark tail, tail from waist, intricate japanese tattoo on dorsal fin, intricate japanese tattoo on shark tail, dense tattoo, traditional japanese tattoo, ", outfit: "white floral off-shoulder sweater, small flower pattern, off-shoulder sweater, sheer puffy long sleeves, puffy sleeves, midriff, navel piercing, red gem navel piercing, black nails, white oversized low-rise sweatpants, low-rise sweatpants, white sports sandals, black toenails, high-leg string panties, underwear visible,", other: "" },
+            pix: { prompt: "", other: "" } },
           { id: "CHAR_004", category: "uchiyoso", personality: "", speech: "", relations: [] }
         ];
