@@ -284,6 +284,7 @@
       button.sort-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; }
       button.sort-btn:hover, button.sort-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
       .sort-switch .sort-current { color: var(--faint); font-size: 12.5px; margin-left: 10px; }
+      .sort-switch.first-switch { margin-top: 2px; }
       .list-footer { margin-top: 36px; }
       button.list-top-btn {
         background: none; border: 0; color: var(--fg); font: inherit; font-size: 14.5px;
@@ -628,6 +629,9 @@
         <h2 class="sec-title" id="characters-title">// OC CHARACTERS</h2>
         <div class="sort-switch" role="group" aria-label="SORT SWITCH">
           <span class="sort-label">&gt; SORT:</span><span class="sort-bracket" aria-hidden="true">[</span><button type="button" class="sort-btn" id="sortNumber" aria-pressed="true">NUMBER</button><span class="sort-sep" aria-hidden="true">|</span><button type="button" class="sort-btn" id="sortGender" aria-pressed="false">GENDER</button><span class="sort-bracket" aria-hidden="true">]</span><span class="sort-current" id="sortCurrent">= NUMBER</span>
+        </div>
+        <div class="sort-switch first-switch" id="firstSwitch" role="group" aria-label="FIRST GENDER SWITCH" hidden>
+          <span class="sort-label">&gt; FIRST:</span><span class="sort-bracket" aria-hidden="true">[</span><button type="button" class="sort-btn first-btn" data-first="male" aria-pressed="true">MALE</button><span class="sort-sep" aria-hidden="true">|</span><button type="button" class="sort-btn first-btn" data-first="female" aria-pressed="false">FEMALE</button><span class="sort-sep" aria-hidden="true">|</span><button type="button" class="sort-btn first-btn" data-first="genderless" aria-pressed="false">GENDERLESS</button><span class="sort-bracket" aria-hidden="true">]</span><span class="sort-current" id="firstCurrent">= MALE FIRST</span>
         </div>
         <div class="char-grid" id="charGrid"></div>
         <div class="list-footer">
@@ -1314,7 +1318,18 @@
         var charGrid = document.getElementById("charGrid");
         var filteredIndices = [];
         var currentSort = "number";
-        function genderRank(g) { return g === "male" ? 0 : g === "female" ? 1 : g === "genderless" ? 2 : 3; }
+        var currentFirstGender = "male";
+        var GENDER_DEFAULT_ORDER = ["male", "female", "genderless"];
+        function genderOrder() {
+          var order = [currentFirstGender];
+          GENDER_DEFAULT_ORDER.forEach(function (g) { if (g !== currentFirstGender) order.push(g); });
+          return order;
+        }
+        function genderRank(g) {
+          var idx = genderOrder().indexOf(g);
+          return idx >= 0 ? idx : GENDER_DEFAULT_ORDER.length;
+        }
+        function genderLabel(g) { return g === "male" ? "MALE" : g === "female" ? "FEMALE" : g === "genderless" ? "GENDERLESS" : String(g || "").toUpperCase(); }
         function filteredChars() {
           var out = [];
           characters.forEach(function (c, idx) { if (c.category === currentCategory) out.push(idx); });
@@ -1334,12 +1349,25 @@
           if (bn) bn.setAttribute("aria-pressed", currentSort === "number" ? "true" : "false");
           if (bg) bg.setAttribute("aria-pressed", currentSort === "gender" ? "true" : "false");
           if (cur) cur.textContent = "= " + (currentSort === "gender" ? "GENDER" : "NUMBER");
+          var firstSwitch = document.getElementById("firstSwitch");
+          if (firstSwitch) firstSwitch.hidden = currentSort !== "gender";
+          document.querySelectorAll(".first-btn").forEach(function (b) {
+            b.setAttribute("aria-pressed", b.getAttribute("data-first") === currentFirstGender ? "true" : "false");
+          });
+          var fc = document.getElementById("firstCurrent");
+          if (fc) fc.textContent = "= " + genderLabel(currentFirstGender) + " FIRST";
         }
         function setSort(mode) {
           if (mode !== "number" && mode !== "gender") return;
           currentSort = mode;
           updateSortUI();
           renderGrid();
+        }
+        function setFirstGender(gender) {
+          if (GENDER_DEFAULT_ORDER.indexOf(gender) < 0) return;
+          currentFirstGender = gender;
+          updateSortUI();
+          if (currentSort === "gender") renderGrid();
         }
         /* display number: sequential number within the character's own
            category (registration order), starting at 001 per category.
@@ -1833,6 +1861,9 @@
         var sortGenderBtn = document.getElementById("sortGender");
         if (sortNumberBtn) sortNumberBtn.addEventListener("click", function () { setSort("number"); });
         if (sortGenderBtn) sortGenderBtn.addEventListener("click", function () { setSort("gender"); });
+        document.querySelectorAll(".first-btn").forEach(function (b) {
+          b.addEventListener("click", function () { setFirstGender(b.getAttribute("data-first")); });
+        });
         updateSortUI();
 
         function wireCopy(btnId, bodyEl) {
