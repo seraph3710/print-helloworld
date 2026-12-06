@@ -1203,6 +1203,7 @@
             detail: "コツメカワウソ(Asian small-clawed otter)の獣人。邪悪な顔でスイーツを食べる",
             image: "images/char_011/visual.jpg",
             deformed: "images/char_011/deformed.jpg",
+            gallery: ["images/char_011/gallery_01.jpg"],
             nai: { base: "girl, adult, baby face, youthful face, fair skin, porcelain skin, matte skin, blush, rosy cheeks, v-shaped face, small chin, delicate face, small nose, full lips, pink lips, parted lips, large eyes, upturned eyes, tsurime, long eyelashes, thick eyelashes,  lower eyelashes, black winged eyeliner, winged eyeliner, shimmering eyeshadow, thin eyebrows, black eyebrows, arched eyebrows, personification, otter girl, Eurasian otter, grey hair, brown eyes, 2.0::Eurasian otter ears, animal ears ::, no human ears, 2.0::Eurasian otter tail, otter tail ::, grey fur, grey otter ears, grey otter tail, fur matching the grey base hair color, smooth skin, short stature, petite, slender, huge breasts, underboob, soft silhouette, hip bones, large hair intakes, hair intakes, medium hair, thick hair, voluminous hair, wavy hair, curly hair, ringlets, thick bouncy curls, soft loose ringlets, pastel rainbow hair, multicolored hair, pastel colors, rainbow-colored curls,", outfit: "crop top, high collar, front zipper, puffy long sleeves, sleeves past wrists, brocade pattern, bare midriff, white low-rise microskirt, tight skirt, side slits, slits on both sides of skirt, highleg thong, thong panties, white thighhighs, white knee-high leg warmers, white platform sneakers, futuristic sneakers", other: "" },
             pix: { prompt: "", other: "" } },
           { id: "CHAR_012", category: "oc",
@@ -1392,6 +1393,10 @@
         function buildYaml(c) {
           if (c.name) {
             var q = function (v) { return JSON.stringify(v == null ? "" : String(v)); };
+            /* gallery: paths registered in c.gallery, else an empty array */
+            var galleryLines = (c.gallery && c.gallery.length)
+              ? ["  gallery:"].concat(c.gallery.map(function (g) { return "    - " + q(g); }))
+              : ["  gallery: []  # NOT REGISTERED"];
             return [
               "# " + displayId(c) + ".yaml",
                 "id: " + displayId(c),
@@ -1403,8 +1408,8 @@
               "detail: " + q(c.detail),
               "images:",
               "  main: " + (c.image || "visual.jpg"),
-              "  deformed: " + deformedPath(c),
-              "  gallery: []  # NOT REGISTERED",
+              "  deformed: " + deformedPath(c)
+            ].concat(galleryLines).concat([
               "prompts:",
               "  nai:  # NovelAI",
               "    base: " + q(c.nai ? c.nai.base : "") + "  # BASE PROMPT",
@@ -1413,7 +1418,7 @@
               "  pix:  # PixAI",
               "    prompt: " + q(c.pix ? c.pix.prompt : "") + "  # PROMPT (BASE + OUTFIT)",
               "    other: " + q(c.pix ? c.pix.other : "") + "  # OTHER PROMPT"
-            ].join("\n");
+            ]).join("\n");
           }
           return [
             "# " + displayId(c) + ".yaml",
@@ -1452,6 +1457,76 @@
           pix: document.getElementById("svcPix")
         };
 
+        /* GALLERY (detail): renders the image paths registered in c.gallery.
+           A registered image shows as a real thumbnail; clicking it (or
+           Enter / Space on it) opens the clean viewer via the galleryGrid
+           delegation wired below. Characters with no gallery images keep
+           the 4 NO IMAGE placeholder slots, exactly as before. To add an
+           image later, just append its path to the character's gallery. */
+        function renderGallery(c) {
+          var grid = document.getElementById("galleryGrid");
+          if (!grid) return;
+          grid.innerHTML = "";
+          var paths = (c.gallery && c.gallery.length) ? c.gallery : [];
+          if (paths.length) {
+            paths.forEach(function (p, i) {
+              var item = document.createElement("div");
+              item.className = "gallery-item";
+              var frame = document.createElement("div");
+              frame.className = "thumb-frame has-img";
+              var img = document.createElement("img");
+              img.alt = (c.name || displayId(c)) + " - GALLERY IMAGE " + (i + 1);
+              img.setAttribute("tabindex", "0");
+              img.setAttribute("role", "button");
+              img.setAttribute("aria-label", "VIEW IMAGE - OPEN CLEAN VIEW");
+              img.onerror = function () {
+                var fallback = "assets/" + p;
+                if (img.getAttribute("src") !== fallback) { img.src = fallback; return; }
+                /* registered path but no readable file: back to NO IMAGE */
+                frame.classList.remove("has-img");
+                frame.innerHTML = "";
+                var ph = document.createElement("span");
+                ph.className = "no-img";
+                ph.textContent = "NO IMAGE";
+                frame.appendChild(ph);
+              };
+              img.src = p;
+              frame.appendChild(img);
+              item.appendChild(frame);
+              var cap = document.createElement("p");
+              cap.className = "thumb-cap";
+              var fname = document.createElement("span");
+              fname.className = "gallery-file";
+              fname.textContent = p;
+              cap.appendChild(fname);
+              item.appendChild(cap);
+              grid.appendChild(item);
+            });
+            return;
+          }
+          for (var n = 1; n <= 4; n++) {
+            var pItem = document.createElement("div");
+            pItem.className = "gallery-item";
+            var pFrame = document.createElement("div");
+            pFrame.className = "thumb-frame";
+            pFrame.setAttribute("role", "img");
+            pFrame.setAttribute("aria-label", "GALLERY IMAGE placeholder. NOT REGISTERED");
+            var pPh = document.createElement("span");
+            pPh.className = "no-img";
+            pPh.textContent = "NO IMAGE";
+            pFrame.appendChild(pPh);
+            pItem.appendChild(pFrame);
+            var pCap = document.createElement("p");
+            pCap.className = "thumb-cap";
+            var pFname = document.createElement("span");
+            pFname.className = "gallery-file";
+            pFname.textContent = displayId(c) + "/gallery/gallery_0" + n + ".png";
+            pCap.appendChild(pFname);
+            pItem.appendChild(pCap);
+            grid.appendChild(pItem);
+          }
+        }
+
         function renderDetail(mode) {
           var c = characters[currentChar];
           var base = placeholderFor(c);
@@ -1488,9 +1563,7 @@
             if (vPh) vPh.hidden = false;
             if (vFrame) vFrame.classList.remove("has-img");
           }
-          document.querySelectorAll(".gallery-file").forEach(function (el, i) {
-            el.textContent = displayId(c) + "/gallery/gallery_0" + (i + 1) + ".png";
-          });
+          renderGallery(c);
           document.getElementById("svcFull").textContent = "= " + svc.full + " (" + svc.short + ")";
           svcBtns.nai.setAttribute("aria-pressed", key === "nai" ? "true" : "false");
           svcBtns.pix.setAttribute("aria-pressed", key === "pix" ? "true" : "false");
