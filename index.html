@@ -80,6 +80,19 @@
         user-select: none;
       }
 
+      /* ---------- caution banner : inverted, always on, not typed ---------- */
+      .caution {
+        display: inline-block;
+        background: var(--fg);
+        color: var(--bg);
+        font-weight: 700;
+        letter-spacing: .08em;
+        padding: 5px 12px;
+        margin: 14px 0 4px;
+        text-shadow: none;
+        font-size: 14px;
+      }
+
       /* ---------- boot / top : no box, just text ---------- */
       .boot { margin-top: 4px; }
       .boot-head {
@@ -560,6 +573,7 @@
       <div id="view-login">
         <p class="boot-head">TTY1 / CRT 80x24 / MONO</p>
         <p class="sep" aria-hidden="true">================================================================================</p>
+        <p class="caution">CAUTION! AI Illustrations Only</p>
         <div class="login-panel">
           <p class="login-line">login: guest</p>
           <p class="login-line login-q" id="loginQuestion">&gt; Q: 401 + 400 = ?</p>
@@ -578,6 +592,7 @@
       <header class="boot" aria-label="TOP">
         <p class="boot-head">TTY1 / CRT 80x24 / MONO</p>
         <p class="sep" aria-hidden="true">================================================================================</p>
+        <p class="caution">CAUTION! AI Illustrations Only</p>
         <pre class="boot-lines" id="bootLines" aria-label="BOOT LOG"></pre>
         <p class="hello">&gt; print(&quot;Hello, World!&quot;)</p>
         <p class="hello-out">Hello, World!</p>
