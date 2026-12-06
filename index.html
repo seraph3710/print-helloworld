@@ -369,6 +369,7 @@
         align-items: center;
         justify-content: center;
         padding: 10px;
+        position: relative;
         background-image:
           repeating-linear-gradient(to right, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
           repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 4px);
@@ -377,9 +378,16 @@
       .deformed-frame .no-img { font-size: 11px; letter-spacing: .14em; color: var(--dim); }
       .deformed-frame img { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
       .deformed-frame.has-img { padding: 0; }
-      .char-num { display: block; margin-top: 8px; font-size: 14px; letter-spacing: .18em; text-align: center; padding: 2px 0; }
+      .char-num {
+        position: absolute; top: 0; left: 0; z-index: 2;
+        display: inline-block; margin: 0; padding: 2px 7px;
+        background: #000; color: #fff;
+        font-size: 13px; letter-spacing: .1em; line-height: 1.5; text-align: left;
+        border-right: 1px solid var(--line-dim); border-bottom: 1px solid var(--line-dim);
+        pointer-events: none; white-space: nowrap;
+      }
       button.char-cell:hover .deformed-frame, button.char-cell:focus-visible .deformed-frame { border-color: var(--fg); }
-      button.char-cell:hover .char-num, button.char-cell:focus-visible .char-num { background: var(--fg); color: var(--bg); text-shadow: none; }
+      button.char-cell:hover .char-num, button.char-cell:focus-visible .char-num { background: var(--fg); color: var(--bg); text-shadow: none; border-color: var(--fg); }
       button.char-cell:focus-visible { outline: none; }
 
       /* ---------- breadcrumb tabs : [ TOP ] > [ OC ] > [ 001 ] ---------- */
@@ -400,12 +408,12 @@
         padding: 0; cursor: pointer; text-shadow: inherit; flex: 0 0 auto; width: 96px;
       }
       .strip-cell .deformed-frame { width: 96px; }
-      .strip-cell .char-num { margin-top: 6px; font-size: 12.5px; }
+      .strip-cell .char-num { font-size: 11.5px; padding: 1px 5px; }
       button.strip-cell:hover .deformed-frame, button.strip-cell:focus-visible .deformed-frame { border-color: var(--fg); }
-      button.strip-cell:hover .char-num, button.strip-cell:focus-visible .char-num { background: var(--fg); color: var(--bg); text-shadow: none; }
+      button.strip-cell:hover .char-num, button.strip-cell:focus-visible .char-num { background: var(--fg); color: var(--bg); text-shadow: none; border-color: var(--fg); }
       button.strip-cell:focus-visible { outline: none; }
       button.strip-cell[aria-current="true"] .deformed-frame { border-color: var(--fg); }
-      button.strip-cell[aria-current="true"] .char-num { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; }
+      button.strip-cell[aria-current="true"] .char-num { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; border-color: var(--fg); }
 
       /* ---------- YAML view : full-width block under the detail grid ---------- */
       .yaml-section { margin-top: 30px; }
@@ -1419,11 +1427,12 @@
             btn.type = "button";
             btn.className = "char-cell";
             btn.setAttribute("aria-label", displayId(c));
-            btn.appendChild(makeDeformedFrame(c));
+            var frame = makeDeformedFrame(c);
             var num = document.createElement("span");
             num.className = "char-num";
-            num.textContent = displayNum(c);
-            btn.appendChild(num);
+            num.textContent = "[ " + displayNum(c) + " ]";
+            frame.appendChild(num);
+            btn.appendChild(frame);
             btn.addEventListener("click", function () { showDetailView(globalIdx); });
             charGrid.appendChild(btn);
           });
@@ -1442,11 +1451,12 @@
             btn.className = "strip-cell";
             btn.setAttribute("aria-label", displayId(c));
             btn.setAttribute("aria-current", globalIdx === currentChar ? "true" : "false");
-            btn.appendChild(makeDeformedFrame(c));
+            var frame = makeDeformedFrame(c);
             var num = document.createElement("span");
             num.className = "char-num";
-            num.textContent = displayNum(c);
-            btn.appendChild(num);
+            num.textContent = "[ " + displayNum(c) + " ]";
+            frame.appendChild(num);
+            btn.appendChild(frame);
             btn.addEventListener("click", function () { if (globalIdx !== currentChar) showDetailView(globalIdx); });
             strip.appendChild(btn);
           });
