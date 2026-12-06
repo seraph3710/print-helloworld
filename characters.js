@@ -157,5 +157,15 @@ window.CHARACTERS_DATA = [
             image: "images/char_004/visual.jpg",
             deformed: "images/char_004/deformed.jpg",
             nai: { base: "boy, young male, handsome, white tiger, tiger boy, tall male, athletic build, thick torso, long torso, broad shoulders, fair skin, thick neck, adam's apple, sculpted chest, 1.5::large pectorals ::, abs, biceps, well-defined face, thin eyebrows, black eyebrows, short hair, fluffy hair, big hair, white hair, black streaked hair, asymmetrical sidelocks, hair intakes, white tiger ears, tiger ears, animal ears, white tiger tail, tiger tail, fluffy tail, cat eyes, black eyes, slanted eyes, aegyo sal, black eyeliner, freckles, scars, old scars, scarred face, scarred body,  ", outfit: "oversized clothes, white t-shirt, long legs, jeans, black high tops, ", other: "" },
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_020", category: "uchiyoso",
+            name: "五十嵐 実(igarashi minoru)", gender: "male", birthday: "???", age: "32歳",
+            height: "192cm", weight: "???", zodiac: "???",
+            detail: "葡萄ちゃん専属ボディガードのお兄さん。ちょっとｺﾜｲ",
+            personality: "寡黙", speech: "ゆっくりと言い聞かせるように話す", other: "デカすぎてちょっとｼﾞｬﾏ",
+            relations: [{ name: "葡萄ちゃん", text: "結婚したい。お嫁さんにしたい。何があっても、何を犠牲にしても葡萄ちゃんだけは守り抜くというひたむきな愛" }],
+            image: "images/char_020/visual.jpg",
+            deformed: "images/char_020/deformed.jpg",
+            nai: { base: "boy, adult male, 1.5::tall male, muscular male, bara, massive build, towering physique, bulky, wide frame, heavy build ::, 1.7::thick torso ::, long torso, thick arms, muscular arms, powerful arms, biceps, broad shoulders, thick neck, adam's apple, 1.7::sculpted chest, large pectorals ::, abs, slight body fat, soft stomach, long legs, muscular legs, thick thighs, wide hips, an abnormally large overall silhouette, chest arms and torso far wider than a normal man, dark skin, tan, beige hair, spiked hair, long bangs, hair over one eye, eyes visible through hair, shaved nape, straight hair, attractive, elegant, almond eyes, aegyo sal, blonde eyebrows, sanpaku, black eyes, industrial piercing, tragus piercing, snug piercing, ", outfit: "navy double-breasted suit, white shirt, black necktie, tied necktie, silver collar tips, black oxford shoes, ", other: "finger tattoo, bonji tattoo, bonji on all fingers, " },
             pix: { prompt: "", other: "" } }
         ];
