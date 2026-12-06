@@ -271,6 +271,25 @@
       .profile-detail { font-size: 13.5px; margin: 0 0 22px; }
       .profile-detail .pd-label { color: var(--dim); }
       .profile-detail .pd-body { color: var(--dim); white-space: pre-wrap; word-break: break-word; margin: 2px 0 0; padding-left: 18px; min-height: 40px; }
+      .profile-detail.extra-field { margin: 0 0 16px; }
+      #uchiyosoExtra { margin: 0 0 6px; }
+      /* ---------- sort switch (list) : [ NUMBER | GENDER ] ---------- */
+      .sort-switch { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; margin: 14px 0 4px; font-size: 14px; }
+      .sort-switch .sort-label { color: var(--dim); margin-right: 8px; }
+      .sort-switch .sort-bracket, .sort-switch .sort-sep { color: var(--dim); user-select: none; }
+      button.sort-btn {
+        background: none; border: 0; color: var(--fg); font: inherit; font-size: 14px;
+        padding: 4px 9px; min-height: 32px; cursor: pointer; text-shadow: inherit;
+      }
+      button.sort-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; }
+      button.sort-btn:hover, button.sort-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
+      .sort-switch .sort-current { color: var(--faint); font-size: 12.5px; margin-left: 10px; }
+      .list-footer { margin-top: 36px; }
+      button.list-top-btn {
+        background: none; border: 0; color: var(--fg); font: inherit; font-size: 14.5px;
+        padding: 6px 8px; min-height: 44px; cursor: pointer; text-shadow: inherit; display: inline-block; margin-top: 10px;
+      }
+      button.list-top-btn:hover, button.list-top-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
       .unset { color: var(--faint); }
 
       /* ---------- service switch : [ NAI | Pix ] text toggle ---------- */
@@ -607,7 +626,14 @@
         <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
         <p class="cmd-line"><span class="ps">user@helloworld:~$</span> ls -l <span id="lsCmdPath">./oc/</span></p>
         <h2 class="sec-title" id="characters-title">// OC CHARACTERS</h2>
+        <div class="sort-switch" role="group" aria-label="SORT SWITCH">
+          <span class="sort-label">&gt; SORT:</span><span class="sort-bracket" aria-hidden="true">[</span><button type="button" class="sort-btn" id="sortNumber" aria-pressed="true">NUMBER</button><span class="sort-sep" aria-hidden="true">|</span><button type="button" class="sort-btn" id="sortGender" aria-pressed="false">GENDER</button><span class="sort-bracket" aria-hidden="true">]</span><span class="sort-current" id="sortCurrent">= NUMBER</span>
+        </div>
         <div class="char-grid" id="charGrid"></div>
+        <div class="list-footer">
+          <p class="sep" aria-hidden="true">--------------------------------------------------------------------------------</p>
+          <button type="button" class="list-top-btn" data-back-top>[ TOP ]</button>
+        </div>
       </section>
       </div><!-- /#view-list -->
 
@@ -649,6 +675,18 @@
             <div class="profile-detail">
               <span class="pd-label">DETAIL:</span>
               <p class="pd-body" id="profileDetail"></p>
+            </div>
+
+            <div id="uchiyosoExtra" hidden>
+              <div class="profile-detail extra-field">
+                <span class="pd-label">PERSONALITY:</span>
+                <p class="pd-body" id="profilePersonality"></p>
+              </div>
+              <div class="profile-detail extra-field">
+                <span class="pd-label">SPEECH:</span>
+                <p class="pd-body" id="profileSpeech"></p>
+              </div>
+              <div id="relationsContainer"></div>
             </div>
 
             <div class="svc-switch" role="group" aria-label="SERVICE SWITCH (NAI / Pix)">
@@ -1220,7 +1258,7 @@
             deformed: "images/char_013/deformed.jpg",
             nai: { base: "girl, young, tall, lean muscular build, pale skin, wide hips, thick thighs, large butt, long legs, wide pelvis, hip bones, beautiful, seductive, oval face, defined facial features, v-shaped face, small chin, delicate face, small nose, full lips, tsurime, makeup, flawless dewy skin, soft pink blush, aegyo sal, shimmering eyeshadow, cat eyeliner, long curled eyelashes, soft nose contour, glossy lips, gradient lips, cherry red lips, inverted bob, jet-black hair, glowing crimson eyes, crimson eyes, menacing eyes, calm stern expression, huge breasts, massive chest, curvy, rabbit personification, large black rabbit ears, upright ears, fluffy white ear fluff, ", outfit: "military uniform, cobalt blue and snow white military uniform, silver embroidery, high collar, a single iron cross brooch at the center of the high collar, snow white epaulettes, furisode sleeves, cavalry breeches, black leather breeches, tight-fitting, knee-high leather boots, white gloves,", other: "" },
             pix: { prompt: "", other: "" } },
-          { id: "CHAR_004", category: "uchiyoso" }
+          { id: "CHAR_004", category: "uchiyoso", personality: "", speech: "", relations: [] }
         ];
 
         /* services: NAI (NovelAI) / Pix (PixAI).
@@ -1272,10 +1310,33 @@
 
         var charGrid = document.getElementById("charGrid");
         var filteredIndices = [];
+        var currentSort = "number";
+        function genderRank(g) { return g === "male" ? 0 : g === "female" ? 1 : g === "genderless" ? 2 : 3; }
         function filteredChars() {
           var out = [];
           characters.forEach(function (c, idx) { if (c.category === currentCategory) out.push(idx); });
+          if (currentSort === "gender") {
+            out = out.map(function (idx, pos) { return { idx: idx, pos: pos }; }).sort(function (a, b) {
+              var ra = genderRank(characters[a.idx].gender), rb = genderRank(characters[b.idx].gender);
+              if (ra !== rb) return ra - rb;
+              return a.pos - b.pos;
+            }).map(function (o) { return o.idx; });
+          }
           return out;
+        }
+        function updateSortUI() {
+          var bn = document.getElementById("sortNumber");
+          var bg = document.getElementById("sortGender");
+          var cur = document.getElementById("sortCurrent");
+          if (bn) bn.setAttribute("aria-pressed", currentSort === "number" ? "true" : "false");
+          if (bg) bg.setAttribute("aria-pressed", currentSort === "gender" ? "true" : "false");
+          if (cur) cur.textContent = "= " + (currentSort === "gender" ? "GENDER" : "NUMBER");
+        }
+        function setSort(mode) {
+          if (mode !== "number" && mode !== "gender") return;
+          currentSort = mode;
+          updateSortUI();
+          renderGrid();
         }
         /* display number: sequential number within the character's own
            category (registration order), starting at 001 per category.
@@ -1391,13 +1452,36 @@
            Unregistered values stay null (profile) or "" (prompts) - no invented data.
            This same text is what a real CHAR_00X.yaml file would contain. */
         function buildYaml(c) {
+          var q = function (v) { return JSON.stringify(v == null ? "" : String(v)); };
+          var isUchiYaml = c.category === "uchiyoso";
+          function uchiLinesRegistered() {
+            var lines = [];
+            lines.push("personality: " + (c.personality ? q(c.personality) : "null  # NOT REGISTERED"));
+            lines.push("speech: " + (c.speech ? q(c.speech) : "null  # NOT REGISTERED"));
+            if (c.relations && c.relations.length) {
+              lines.push("relations:");
+              c.relations.forEach(function (r) {
+                lines.push("  - name: " + q(r && r.name ? r.name : ""));
+                lines.push("    text: " + q(r && r.text ? r.text : ""));
+              });
+            } else {
+              lines.push("relations: []  # NOT REGISTERED");
+            }
+            return lines;
+          }
+          function uchiLinesPlaceholder() {
+            return [
+              "personality: null  # NOT REGISTERED",
+              "speech: null  # NOT REGISTERED",
+              "relations: []  # NOT REGISTERED"
+            ];
+          }
           if (c.name) {
-            var q = function (v) { return JSON.stringify(v == null ? "" : String(v)); };
             /* gallery: paths registered in c.gallery, else an empty array */
             var galleryLines = (c.gallery && c.gallery.length)
               ? ["  gallery:"].concat(c.gallery.map(function (g) { return "    - " + q(g); }))
               : ["  gallery: []  # NOT REGISTERED"];
-            return [
+            var headLines = [
               "# " + displayId(c) + ".yaml",
                 "id: " + displayId(c),
               "category: " + c.category,
@@ -1405,11 +1489,14 @@
               "gender: " + c.gender,
               "birthday: " + q(c.birthday),
               "age: " + q(c.age),
-              "detail: " + q(c.detail),
+              "detail: " + q(c.detail)
+            ];
+            if (isUchiYaml) headLines = headLines.concat(uchiLinesRegistered());
+            return headLines.concat([
               "images:",
               "  main: " + (c.image || "visual.jpg"),
               "  deformed: " + deformedPath(c)
-            ].concat(galleryLines).concat([
+            ]).concat(galleryLines).concat([
               "prompts:",
               "  nai:  # NovelAI",
               "    base: " + q(c.nai ? c.nai.base : "") + "  # BASE PROMPT",
@@ -1420,7 +1507,7 @@
               "    other: " + q(c.pix ? c.pix.other : "") + "  # OTHER PROMPT"
             ]).join("\n");
           }
-          return [
+          var placeholderLines = [
             "# " + displayId(c) + ".yaml",
             "id: " + displayId(c),
             "category: " + c.category,
@@ -1428,7 +1515,14 @@
             "gender: null  # NOT REGISTERED",
             "birthday: null  # NOT REGISTERED",
             "age: null  # NOT REGISTERED",
-            'detail: ""  # NOT REGISTERED',
+            'detail: ""  # NOT REGISTERED'
+          ];
+          if (isUchiYaml) {
+            /* if placeholder carries any uchiyoso data, show it; otherwise null/empty */
+            var hasUchiData = !!(c.personality || c.speech || (c.relations && c.relations.length));
+            placeholderLines = placeholderLines.concat(hasUchiData ? uchiLinesRegistered() : uchiLinesPlaceholder());
+          }
+          return placeholderLines.concat([
             "images:",
             "  main: visual.jpg",
             "  deformed: " + deformedPath(c),
@@ -1441,7 +1535,7 @@
             "  pix:  # PixAI",
             '    prompt: ""  # NOT REGISTERED',
             '    other: ""  # NOT REGISTERED'
-          ].join("\n");
+          ]).join("\n");
         }
 
         function metaRow(label, value) {
@@ -1582,6 +1676,53 @@
             metaRow("AGE", base.age);
           profileBody.innerHTML = html;
           profileDetail.textContent = base.detail;
+          var isUchi = c.category === "uchiyoso";
+          var uchiExtra = document.getElementById("uchiyosoExtra");
+          var persEl = document.getElementById("profilePersonality");
+          var speechEl = document.getElementById("profileSpeech");
+          var relContainer = document.getElementById("relationsContainer");
+          if (uchiExtra) {
+            if (isUchi) {
+              uchiExtra.hidden = false;
+              if (persEl) persEl.textContent = c.personality ? c.personality : UNSET;
+              if (speechEl) speechEl.textContent = c.speech ? c.speech : UNSET;
+              if (relContainer) {
+                relContainer.innerHTML = "";
+                if (c.relations && c.relations.length) {
+                  c.relations.forEach(function (r) {
+                    var wrap = document.createElement("div");
+                    wrap.className = "profile-detail extra-field relation-field";
+                    var lab = document.createElement("span");
+                    lab.className = "pd-label";
+                    lab.textContent = "TOWARD " + (r && r.name ? r.name : UNSET) + ":";
+                    var body = document.createElement("p");
+                    body.className = "pd-body relation-body";
+                    body.textContent = (r && r.text) ? r.text : UNSET;
+                    wrap.appendChild(lab);
+                    wrap.appendChild(body);
+                    relContainer.appendChild(wrap);
+                  });
+                } else {
+                  var wrap2 = document.createElement("div");
+                  wrap2.className = "profile-detail extra-field relation-field";
+                  var lab2 = document.createElement("span");
+                  lab2.className = "pd-label";
+                  lab2.textContent = "TOWARD:";
+                  var body2 = document.createElement("p");
+                  body2.className = "pd-body relation-body";
+                  body2.textContent = UNSET;
+                  wrap2.appendChild(lab2);
+                  wrap2.appendChild(body2);
+                  relContainer.appendChild(wrap2);
+                }
+              }
+            } else {
+              uchiExtra.hidden = true;
+              if (persEl) persEl.textContent = "";
+              if (speechEl) speechEl.textContent = "";
+              if (relContainer) relContainer.innerHTML = "";
+            }
+          }
           var isPix = key === "pix";
           if (isPix) {
             if (baseFname) baseFname.textContent = "prompt.txt - PROMPT (BASE + OUTFIT)";
@@ -1618,6 +1759,11 @@
               baseFname,
               baseBody
             ];
+            if (isUchi && uchiExtra && !uchiExtra.hidden) {
+              var pdPos = fullTargets.indexOf(profileDetail);
+              if (pdPos >= 0) fullTargets.splice(pdPos + 1, 0, uchiExtra);
+              else fullTargets.push(uchiExtra);
+            }
             if (!isPix) fullTargets.push(outfitBody);
             fullTargets.push(otherBody, yamlBody);
             startTyping(fullTargets, document.getElementById("detail"));
@@ -1640,6 +1786,11 @@
         }
         svcBtns.nai.addEventListener("click", function () { setService("nai"); });
         svcBtns.pix.addEventListener("click", function () { setService("pix"); });
+        var sortNumberBtn = document.getElementById("sortNumber");
+        var sortGenderBtn = document.getElementById("sortGender");
+        if (sortNumberBtn) sortNumberBtn.addEventListener("click", function () { setSort("number"); });
+        if (sortGenderBtn) sortGenderBtn.addEventListener("click", function () { setSort("gender"); });
+        updateSortUI();
 
         function wireCopy(btnId, bodyEl) {
           var btn = document.getElementById(btnId);
