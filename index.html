@@ -1576,6 +1576,10 @@
               img.setAttribute("tabindex", "0");
               img.setAttribute("role", "button");
               img.setAttribute("aria-label", "VIEW IMAGE - OPEN CLEAN VIEW");
+              /* stay hidden until fully loaded, same as the main image:
+                 a thumbnail never shows a half-loaded frame */
+              img.hidden = true;
+              img.onload = function () { img.hidden = false; };
               img.onerror = function () {
                 var fallback = "assets/" + p;
                 if (img.getAttribute("src") !== fallback) { img.src = fallback; return; }
@@ -1624,6 +1628,12 @@
           }
         }
 
+        /* id of the character whose main image is fully loaded and on
+           screen right now; null while the frame shows the placeholder.
+           renderDetail uses it to tell a real character switch (reset the
+           frame) from a same-character re-render such as NAI / Pix. */
+        var visualShownFor = null;
+
         function renderDetail(mode) {
           var c = characters[currentChar];
           var base = placeholderFor(c);
@@ -1632,7 +1642,12 @@
           var d = serviceData(c, key);
           document.getElementById("detailPath").textContent = displayId(c) + "/";
           document.getElementById("catPath").textContent = "./" + c.category + "/" + displayId(c) + "/";
-          /* main image: exactly 1, neutral visual.jpg, never switches with NAI / Pix */
+          /* main image: exactly 1, neutral visual.jpg, never switches with NAI / Pix.
+             On a character switch the frame is reset FIRST -- the previous
+             character's image is removed and the NO IMAGE placeholder comes
+             back -- and the new image is preloaded off-screen and revealed
+             only once it has fully loaded, so the previous character's
+             picture can never flash through while the next one loads. */
           var vFrame = document.getElementById("visualFrame");
           var vImg = document.getElementById("visualImg");
           var vPh = document.getElementById("visualPlaceholder");
@@ -1640,23 +1655,48 @@
             document.getElementById("visualName").textContent = c.image;
             document.getElementById("vfFile").textContent = c.image;
             if (vImg) {
-              vImg.onerror = function () {
-                if (vImg.getAttribute("src") !== "assets/" + c.image) { vImg.src = "assets/" + c.image; return; }
-                /* registered path but no readable image file yet: fall back to NO IMAGE */
-                vImg.hidden = true; vImg.removeAttribute("src");
+              vImg.alt = (c.name || displayId(c)) + " - MAIN IMAGE";
+              if (visualShownFor !== c.id || vImg.hidden || !vImg.getAttribute("src")) {
+                /* reset immediately: drop whatever image was on screen */
+                visualShownFor = null;
+                vImg.onerror = null;
+                vImg.hidden = true;
+                vImg.removeAttribute("src");
                 if (vPh) vPh.hidden = false;
                 if (vFrame) vFrame.classList.remove("has-img");
-              };
-              if (vImg.getAttribute("src") !== c.image) vImg.src = c.image;
-              vImg.alt = (c.name || displayId(c)) + " - MAIN IMAGE";
-              vImg.hidden = false;
+                /* preload, then swap in on load. The fallback chain is the
+                   same as before: plain path, then assets/ prefix, then
+                   the NO IMAGE placeholder stays up. */
+                var pre = new Image();
+                var preDone = false;
+                pre.onload = function () {
+                  if (preDone) return;
+                  preDone = true;
+                  if (characters[currentChar] !== c) return; /* switched away while loading */
+                  vImg.onerror = function () {
+                    visualShownFor = null;
+                    vImg.hidden = true; vImg.removeAttribute("src");
+                    if (vPh) vPh.hidden = false;
+                    if (vFrame) vFrame.classList.remove("has-img");
+                  };
+                  vImg.src = pre.src;
+                  visualShownFor = c.id;
+                  vImg.hidden = false;
+                  if (vPh) vPh.hidden = true;
+                  if (vFrame) vFrame.classList.add("has-img");
+                };
+                pre.onerror = function () {
+                  if (pre.getAttribute("src") !== "assets/" + c.image) { pre.src = "assets/" + c.image; return; }
+                  preDone = true; /* no readable file: keep the NO IMAGE placeholder */
+                };
+                pre.src = c.image;
+              }
             }
-            if (vPh) vPh.hidden = true;
-            if (vFrame) vFrame.classList.add("has-img");
           } else {
+            visualShownFor = null;
             document.getElementById("visualName").textContent = c.category + "/" + displayId(c) + "/visual.jpg";
             document.getElementById("vfFile").textContent = "visual.jpg";
-            if (vImg) { vImg.hidden = true; vImg.removeAttribute("src"); }
+            if (vImg) { vImg.onerror = null; vImg.hidden = true; vImg.removeAttribute("src"); }
             if (vPh) vPh.hidden = false;
             if (vFrame) vFrame.classList.remove("has-img");
           }
