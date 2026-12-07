@@ -175,7 +175,7 @@ window.CHARACTERS_DATA = [
             pix: { prompt: "", other: "" } },
           { id: "CHAR_004", category: "uchiyoso",
             name: "十朱 鱶(toake fuka)", gender: "male", birthday: "02/22", age: "25歳(虎でいうと3歳)",
-            height: "214cm", weight: "142kg", zodiac: "うお座",
+            height: "214cm", weight: "???", zodiac: "うお座",
             detail: "ホワイトタイガー(white tiger)の獣人で斎さんの恋人。特殊部隊に所属している",
             personality: "明るく人見知りしない", speech: "少しぶっきらぼうに話す", other: "若い頃は荒れていた",
             relations: [{ name: "斎さん", text: "一目惚れ。どうしようもなく大好きで斎さんの格好良さや可愛さに悶える日々。でも格好いい自分も見てほしくて密かに奮闘してる" }],
