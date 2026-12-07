@@ -236,5 +236,16 @@ window.CHARACTERS_DATA = [
             deformed: "images/char_024/deformed.jpg",
             gallery: ["images/char_024/deformed.jpg"],
             nai: { base: "boy, Bastet, personification, young man, tall, muscular, broad shoulders, thick neck, adam's apple, sculpted chest, dark skin, youthful face, cat eyes, black eyes, pink pupils, thin black eyebrows, long eyelashes, freckles, animal whiskers, glossy gold eyeshadow, large upright Bastet ears, long pointed ears, black ears, gold inner ears, black hair, spiked hair, short hair, long back hair, black tail, ", outfit: "sleeveless athletic top, fitted sports top, black top, gold trim, egyptian broad collar, usekh collar, black waist cloth, egyptian front panel, shendyt-inspired waistcloth, layered belt, gold ornaments, fitted jogger pants, tapered pants, side stripes, black pants, gold side stripes, bandage wraps on forearms, gold armbands, sporty sandals, black footwear, gold accents", other: "" },
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_025", category: "uchiyoso",
+            name: "乙藤 一酔(otofuji issui)", gender: "male", birthday: "05/10", age: "33歳",
+            height: "197cm", weight: "???", zodiac: "牡牛座",
+            detail: "執行部三役の相談役をしているお兄さん。別名は「西の嗤い蛇」",
+            personality: "気さくで頼りになる", speech: "京都弁で柔らかく悠然と話す", other: "幸福恐怖症(Cherophobia)：喜びを感じることや、幸せになることへの恐怖症。組内のじゃんけんでは不敗を誇る",
+            relations: [{ name: "椿くん", text: "大切に育て上げた花のように溺愛している。一酔が自ら右手を焼くほどの枷を簡単に踏み越えてくる椿くんが、恐ろしくも愛おしい" }],
+            image: "images/char_025/visual.jpg",
+            deformed: "images/char_025/deformed.jpg",
+            gallery: ["images/char_025/deformed.jpg"],
+            nai: { base: "boy, adult male, androgynous, muscular, pale skin, refined facial features, attractive, elegant, black hair, straight hair, low ponytail, dark purple streaked hair, long bangs, hair over one eye, left eye covered by hair, thin black eyebrows, narrow eyes, white eyes, squinting, mole under right eye,  burn scar on right hand, multiple old scars on neck, missing part of right ear,", outfit: "white kimono, white haori, white obi, properly worn kimono, black tabi, geta,", other: "" },
             pix: { prompt: "", other: "" } }
         ];
