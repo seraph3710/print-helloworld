@@ -166,7 +166,7 @@ window.CHARACTERS_DATA = [
             nai: { base: "boy, adult male, slim athletic build, slight muscle, toned body, slender physique, broad shoulders, thick neck, adam's apple, pale skin, youthful face, large eyes, half-lidded eyes, blue eyes, long eyelashes, puffy lips, shiny lips, thick, silky, dark midnight-black hair with subtle navy-blue undertones, straight hair, long bangs, 1.5::long sidelocks ::, single hair bun, shaved nape, widow's peak, curtained hair, parted bangs, silver nose bridge piercing, thick black horseshoe septum ring, large black stretched ear plugs, ", outfit: "black leather choker, spiked choker, large silver flesh tunnels, open stretched earlobe holes, see-through holes, slightly, worn black suit, black slacks, black necktie, white dress shirt, white feather angel wings strapped to the back, thin white shoulder straps, cheap costume wings, high tops, platform footwear, holographic footwear, iridescent, thick platform soles, rainbow reflective sheen,", other: "" },
             pix: { prompt: "", other: "" } },
           { id: "CHAR_022", category: "oc",
-            name: "Providence(providence)", gender: "genderless", birthday: "???", age: "???",
+            name: "Providence(purobidensu)", gender: "genderless", birthday: "???", age: "???",
             detail: "メイドさん。びっくりした時などは目玉が飛び出してしまう",
             image: "images/char_022/visual.jpg",
             deformed: "images/char_022/deformed.jpg",
