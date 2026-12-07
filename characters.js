@@ -247,5 +247,16 @@ window.CHARACTERS_DATA = [
             deformed: "images/char_025/deformed.jpg",
             gallery: ["images/char_025/deformed.jpg"],
             nai: { base: "boy, adult male, androgynous, muscular, pale skin, refined facial features, attractive, elegant, black hair, straight hair, low ponytail, dark purple streaked hair, long bangs, hair over one eye, left eye covered by hair, thin black eyebrows, narrow eyes, white eyes, squinting, mole under right eye,  burn scar on right hand, multiple old scars on neck, missing part of right ear,", outfit: "white kimono, white haori, white obi, properly worn kimono, black tabi, geta,", other: "" },
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_026", category: "uchiyoso",
+            name: "みつ(mitsu)", gender: "male", birthday: "???", age: "若い",
+            height: "???", weight: "???", zodiac: "???",
+            detail: "ラーテル(mellivora capensis)の獣人お兄さん。ルネルちゃんの恋人",
+            personality: "快活で楽しいことが好き", speech: "博多弁で穏やかに話す", other: "別名「ミツアナグマ」、極めて貪欲な雑食性。たまに煙草を吸う",
+            relations: [{ name: "ルネルちゃん", text: "なんなこいつ…後で食うか。とはじめは近づいた。今ではルネルちゃんがいないと生きていけないほど彼女のことが大切で、食べたい衝動を必死に堪えている。眠れないルネルちゃんが心配" }],
+            image: "images/char_026/visual.jpg",
+            deformed: "images/char_026/deformed.jpg",
+            gallery: ["images/char_026/deformed.jpg"],
+            nai: { base: "boy, young adult male, honey badger, personification, gyaruo, homme fatale, tan skin, athletic build, broad shoulders, thick neck, adam's apple, sculpted chest, attractive, elegant, youthful face, small face, sharp eyes, narrow eyes, narrowed eyes, tsurime, 1.5::sanpaku ::, black eyes, slit pupils, amber-colored slit pupils, thin brown eyebrows, puffy lips, fangs, medium hair, hair reaching just below the jaw, platinum blonde hair, bob cut, straight hair, glossy hair, blunt ends, parted hair, center part, no bangs, forehead, widow's peak, hair framing face, rounded black animal ears, platinum blonde hair beneath both ears, short thick black animal tail, sharp claws, black cat nails, groin, ", outfit: "black leather jacket, open jacket, hooded jacket, fur-trimmed hood, hot pink fur trim, hood down, black turtleneck, low-rise jeans, black jeans, distressed denim, skinny jeans, black leather belt, ornate silver belt buckle, black high top sneakers, untied shoelaces, cross necklace, silver necklace, silver rings, ", other: "" },
             pix: { prompt: "", other: "" } }
         ];
