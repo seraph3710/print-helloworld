@@ -828,8 +828,10 @@
          root-first / assets-fallback pattern the character images use). -->
     <script>
       /* root copy first (GitHub Pages layout); the next block falls back
-         to the assets/ copy when the root one is not present */
-      document.write('<script src="characters.js"><\/script>');
+         to the assets/ copy when the root one is not present.
+         The ?v=<page-open timestamp> query busts the browser cache so the
+         latest characters.js is fetched instead of a stale cached copy. */
+      document.write('<script src="characters.js?v=' + Date.now() + '"><\/script>');
     </script>
     <script>
       if (!window.CHARACTERS_DATA) {
