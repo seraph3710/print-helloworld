@@ -225,5 +225,16 @@ window.CHARACTERS_DATA = [
                 pix: { prompt: "", other: "" } }
             ],
             nai: { base: "boy, adult male, youthful face, athletic build, heavily muscular, broad shoulders, thick neck, adam's apple, huge pectorals, sculpted chest, long legs, muscular legs, thick thighs, wide hips, pale skin,\nblack hair, short hair, fluffy hair, hair over one eye, hair covering right eye,\nbig eyes, tsurime, upturned eyes, goat eyes, blue eyes, long eyelashes,\nenormous jet-black curled ram horns growing from the sides of his head, drooping black sheep ears, yellow ear tag attached to one sheep ear, black sheep tail,\nintricate white tribal tattoos covering his entire body, ", outfit: "black highleg leotard, american armhole, sleeveless, high neck, oversized black cropped hooded jacket, open jacket, jacket hanging loosely off shoulders, sleeves past wrists, skintight black denim lowleg pants, ripped jeans, black utility belt with heart-shaped buckle, black platform boots, ", other: "" },
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_024", category: "uchiyoso",
+            name: "ルクス(rukusu)", gender: "male", birthday: "???", age: "紀元前2890年頃からうんうんかんぬん",
+            height: "???", weight: "???", zodiac: "???",
+            detail: "バステトのお兄さん。アヌビスのセティくんとは犬猿の中だけど実は片思い",
+            personality: "3周回ってツン", speech: "ぶっきらぼうで無愛想に話す", other: "",
+            relations: [{ name: "セティくん", text: "おっとりしていて、どれだけ粗野に接しても優しくしてくるところが余計に癪に障る。好きだけどセティくんが気付かないなら好きじゃない、そんな複雑なツン" }],
+            image: "images/char_024/visual.jpg",
+            deformed: "images/char_024/deformed.jpg",
+            gallery: ["images/char_024/deformed.jpg"],
+            nai: { base: "boy, Bastet, personification, young man, tall, muscular, broad shoulders, thick neck, adam's apple, sculpted chest, dark skin, youthful face, cat eyes, black eyes, pink pupils, thin black eyebrows, long eyelashes, freckles, animal whiskers, glossy gold eyeshadow, large upright Bastet ears, long pointed ears, black ears, gold inner ears, black hair, spiked hair, short hair, long back hair, black tail, ", outfit: "sleeveless athletic top, fitted sports top, black top, gold trim, egyptian broad collar, usekh collar, black waist cloth, egyptian front panel, shendyt-inspired waistcloth, layered belt, gold ornaments, fitted jogger pants, tapered pants, side stripes, black pants, gold side stripes, bandage wraps on forearms, gold armbands, sporty sandals, black footwear, gold accents", other: "" },
             pix: { prompt: "", other: "" } }
         ];
