@@ -492,14 +492,22 @@
       .login-panel { margin-top: 18px; font-size: 14.5px; }
       .login-line { margin: 0 0 6px; }
       .login-q { margin: 16px 0 10px; }
-      .login-form { display: flex; align-items: baseline; gap: 8px; margin: 0; padding: 2px 0; max-width: 420px; }
+      .login-form { display: flex; align-items: center; gap: 8px; margin: 0; padding: 2px 0; max-width: 460px; }
       .login-form:focus-within { background: rgba(255,255,255,.04); }
-      .login-label { color: var(--fg); user-select: none; }
+      .login-label { color: var(--fg); user-select: none; white-space: nowrap; }
+      .login-field { position: relative; flex: 1; min-width: 0; display: flex; }
       .login-input {
-        flex: 1; min-width: 0; background: none; border: 0; outline: none;
-        color: var(--fg); font: inherit; font-size: 14.5px; padding: 4px 2px; min-height: 32px;
+        flex: 1; width: 100%; min-width: 0; background: var(--bg); border: 1px solid var(--fg); outline: none;
+        color: var(--fg); font: inherit; font-size: 14.5px; padding: 6px 8px; min-height: 44px;
         text-shadow: inherit; caret-color: var(--fg); letter-spacing: .18em;
       }
+      .login-input:focus { background: rgba(255,255,255,.06); }
+      /* blinking block cursor inside the field, shown only while it is empty */
+      .login-cursor {
+        position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+        margin-left: 0; pointer-events: none; display: none;
+      }
+      .login-input:placeholder-shown + .login-cursor { display: inline-block; }
       button.login-btn {
         background: none; border: 1px solid var(--fg); color: var(--fg); font: inherit; font-size: 14px;
         padding: 5px 12px; min-height: 44px; cursor: pointer; text-shadow: inherit; flex: 0 0 auto; white-space: nowrap;
@@ -579,7 +587,7 @@
           <p class="login-line login-q" id="loginQuestion">&gt; Q: 401 + 400 = ?</p>
           <form class="login-form" id="loginForm" autocomplete="off">
             <label class="login-label" for="loginInput">password:</label>
-            <input class="login-input" id="loginInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="loginError" />
+            <span class="login-field"><input class="login-input" id="loginInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder=" " aria-describedby="loginError" /><span class="cursor login-cursor" aria-hidden="true"></span></span>
             <button type="submit" class="login-btn" id="loginSubmit">[ ENTER ]</button>
           </form>
           <p class="login-error" id="loginError" role="alert" hidden>Access denied.</p>
