@@ -23,12 +23,13 @@
         color-scheme: dark;
       }
       * { box-sizing: border-box; border-radius: 0 !important; }
-      html { scroll-behavior: smooth; }
+      html { scroll-behavior: smooth; overflow-x: hidden; }
       @media (prefers-reduced-motion: reduce) {
         html { scroll-behavior: auto; }
       }
       body {
         margin: 0;
+        overflow-x: hidden;
         background: var(--bg);
         color: var(--fg);
         font-family: ui-monospace, "Courier New", "MS Gothic", "Osaka-Mono", monospace;
@@ -241,9 +242,10 @@
       .detail-path-line b { color: var(--fg); }
       .detail-body {
         display: grid;
-        grid-template-columns: 272px 1fr;
+        grid-template-columns: 272px minmax(0, 1fr);
         gap: 28px;
       }
+      .visual-cell { min-width: 0; }
       @media (max-width: 680px) { .detail-body { grid-template-columns: 1fr; } }
       .visual-frame {
         border: 1px solid var(--fg);
@@ -342,11 +344,12 @@
       .gallery-section { margin-top: 30px; }
       .gallery-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 12px;
         margin-top: 10px;
       }
-      @media (max-width: 560px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 560px) { .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .gallery-item { min-width: 0; }
       .thumb-frame {
         border: 1px solid var(--line-dim);
         aspect-ratio: 1 / 1;
@@ -369,14 +372,14 @@
       /* ---------- character index : deformed image grid, number only ---------- */
       .char-grid {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 22px 16px;
         margin-top: 16px;
       }
-      @media (max-width: 560px) { .char-grid { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 560px) { .char-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       button.char-cell {
         background: none; border: 0; color: var(--fg); font: inherit;
-        padding: 0; cursor: pointer; text-shadow: inherit; display: block; width: 100%;
+        padding: 0; cursor: pointer; text-shadow: inherit; display: block; width: 100%; min-width: 0;
       }
       .deformed-frame {
         border: 1px solid var(--line-dim);
@@ -386,13 +389,14 @@
         justify-content: center;
         padding: 10px;
         position: relative;
+        min-width: 0;
         background-image:
           repeating-linear-gradient(to right, rgba(255,255,255,.045) 0 1px, transparent 1px 4px),
           repeating-linear-gradient(to bottom, rgba(255,255,255,.045) 0 1px, transparent 1px 4px);
         image-rendering: pixelated;
       }
       .deformed-frame .no-img { font-size: 11px; letter-spacing: .14em; color: var(--dim); }
-      .deformed-frame img { width: 100%; height: 100%; object-fit: contain; display: block; background: #000; }
+      .deformed-frame img { width: 100%; height: 100%; max-width: 100%; min-width: 0; object-fit: contain; display: block; background: #000; }
       .deformed-frame.has-img { padding: 0; }
       .char-num {
         position: absolute; top: 0; left: 0; z-index: 2;
@@ -572,6 +576,10 @@
       button.lang-btn[aria-pressed="true"] { background: var(--fg); color: var(--bg); text-shadow: none; font-weight: 700; }
       button.lang-btn:hover, button.lang-btn:focus-visible { background: var(--fg); color: var(--bg); outline: none; text-shadow: none; }
       .notice-body { color: var(--dim); font-size: 13.5px; margin: 0; max-width: 68ch; }
+      /* ---------- mobile inputs: >= 16px stops iOS Safari focus auto-zoom ---------- */
+      @media (max-width: 1024px) {
+        .login-input, .term-input { font-size: 16px; }
+      }
     </style>
   </head>
   <body>
