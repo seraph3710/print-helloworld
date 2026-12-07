@@ -285,5 +285,16 @@ window.CHARACTERS_DATA = [
                 pix: { prompt: "", other: "" } }
             ],
             nai: { base: "boy, young male, living doll, human head, doll body, porcelain body, slender, tall, fragile, ethereal, beautiful boy, androgynous, big eyes, long eyelashes, platinum blonde hair, platinum blond bob cut, short bob hair, fine hair, sleek hair, flat hair, glossy hair, prosthetic leg, artificial leg, transparent prosthetic leg, clear material leg, ornate prosthetic design, 1.5::wooden ball joints, ball joint doll::, ball joints on neck and shoulders, red liquid inside the prosthetic leg, glowing red liquid, faint red glow, right leg from the knee down is a transparent prosthetic leg", outfit: "classic white tutu", other: "" },
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_029", category: "uchiyoso",
+            name: "菖蒲 Giraud(ayame jiroo)", gender: "male", birthday: "???", age: "36歳",
+            height: "197cm", weight: "???", zodiac: "???",
+            detail: "フランス人。シャーロットのパパ",
+            personality: "おっとりしているが芯はしっかりしている", speech: "驚いたときと悲しいときはフランス語が交じる。語りかけるように穏やかに話す", other: "妻も、娘もとても愛している。",
+            relations: [{ name: "シャーロットちゃん", text: "パパ譲りの瞳も、ママの面影も愛おしくて堪らない。シャーロットちゃんが日々を健やかに過ごせるようどんな努力も惜しまない" }],
+            image: "images/char_029/visual.jpg",
+            deformed: "images/char_029/deformed.jpg",
+            gallery: ["images/char_029/deformed.jpg"],
+            nai: { base: "boy, man aged 30, handsome, tall male, well-defined face, attractive, elegant, seductive, athletic build, sculpted chest, powerful biceps, broad shoulders, thick neck, adam's apple, muscular, fair skin, bister hair, short hair, bister parted haircut, tapered haircut, bister eyebrows, azure eyes, upper eyelashes, narrowed eyes, tareme, ", outfit: "black over-rim eyewear, wearing white collared shirt, buttoned shirt, tucked shirt, wearing camel cardigan, dark charcoal gray slacks, center crease, black saddle shoes, ", other: "gentle smile, " },
             pix: { prompt: "", other: "" } }
         ];
