@@ -258,5 +258,16 @@ window.CHARACTERS_DATA = [
             deformed: "images/char_026/deformed.jpg",
             gallery: ["images/char_026/deformed.jpg"],
             nai: { base: "boy, young adult male, honey badger, personification, gyaruo, homme fatale, tan skin, athletic build, broad shoulders, thick neck, adam's apple, sculpted chest, attractive, elegant, youthful face, small face, sharp eyes, narrow eyes, narrowed eyes, tsurime, 1.5::sanpaku ::, black eyes, slit pupils, amber-colored slit pupils, thin brown eyebrows, puffy lips, fangs, medium hair, hair reaching just below the jaw, platinum blonde hair, bob cut, straight hair, glossy hair, blunt ends, parted hair, center part, no bangs, forehead, widow's peak, hair framing face, rounded black animal ears, platinum blonde hair beneath both ears, short thick black animal tail, sharp claws, black cat nails, groin, ", outfit: "black leather jacket, open jacket, hooded jacket, fur-trimmed hood, hot pink fur trim, hood down, black turtleneck, low-rise jeans, black jeans, distressed denim, skinny jeans, black leather belt, ornate silver belt buckle, black high top sneakers, untied shoelaces, cross necklace, silver necklace, silver rings, ", other: "" },
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_027", category: "uchiyoso",
+            name: "御菩薩木 司(mizoroki tsukasa)", gender: "female", birthday: "???", age: "24歳",
+            height: "168cm", weight: "ひみつ", zodiac: "???",
+            detail: "祓い屋のお姉さん。みつきちゃんとバディを組んで活動している",
+            personality: "おっとりしていて鈍いが、変なところで負けん気が強い", speech: "優しくハキハキと話す", other: "霊力がないため怪異を視認できず、存在も感じられない",
+            relations: [{ name: "みつきちゃん", text: "よく分からないが懐かれたし、つかさの目になってくれるという約束でバディを組むことにした。ひょんなことがきっかけで彼が鬼であることを知り得たが、特に気にはしていない" }],
+            image: "images/char_027/visual.jpg",
+            deformed: "images/char_027/deformed.jpg",
+            gallery: ["images/char_027/deformed.jpg"],
+            nai: { base: "girl, adult woman, cute, girlie, baby face, fair skin, small chin, delicate face, small nose, full lips, slender, soft silhouette, thin neck, thin black eyebrows, medium breasts, wide hips, thick thighs, large butt, linea alba, ribs, collarbone piercing, spiked ear piercing, long bangs, hair between eyes, hair over both eyes, hair over eyes, single hair intake, long sidelocks, midnight blue to vibrant mint ombre hair, mint hair tips, hair up, navy eyes, white pupils, flower-shaped pupils, tsurime, flicked-up eyeliner", outfit: "sukajan jacket, detailed embroidered dragons and cherry blossoms on jacket, contrasting colors of purple and black, sleeves past wrists, black lace crop top, black pleated skirt, black leather harness, multiple straps, thigh high stockings with fishnet pattern, black combat boots, ", other: "ofuda, holding ofuda, ofuda between fingers, holding an ofuda between the index and middle fingers, " },
             pix: { prompt: "", other: "" } }
         ];
