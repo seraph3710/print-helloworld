@@ -269,5 +269,13 @@ window.CHARACTERS_DATA = [
             deformed: "images/char_027/deformed.jpg",
             gallery: ["images/char_027/deformed.jpg"],
             nai: { base: "girl, adult woman, cute, girlie, baby face, fair skin, small chin, delicate face, small nose, full lips, slender, soft silhouette, thin neck, thin black eyebrows, medium breasts, wide hips, thick thighs, large butt, linea alba, ribs, collarbone piercing, spiked ear piercing, long bangs, hair between eyes, hair over both eyes, hair over eyes, single hair intake, long sidelocks, midnight blue to vibrant mint ombre hair, mint hair tips, hair up, navy eyes, white pupils, flower-shaped pupils, tsurime, flicked-up eyeliner", outfit: "sukajan jacket, detailed embroidered dragons and cherry blossoms on jacket, contrasting colors of purple and black, sleeves past wrists, black lace crop top, black pleated skirt, black leather harness, multiple straps, thigh high stockings with fishnet pattern, black combat boots, ", other: "ofuda, holding ofuda, ofuda between fingers, holding an ofuda between the index and middle fingers, " },
+            pix: { prompt: "", other: "" } },
+          { id: "CHAR_028", category: "oc",
+            name: "LOVELESS(raburesu)", gender: "male", birthday: "???", age: "???",
+            detail: "エトワール(Étoile)を目指していた青年。今は",
+            image: "images/char_028/visual.jpg",
+            deformed: "images/char_028/deformed.jpg",
+            gallery: ["images/char_028/deformed.jpg"],
+            nai: { base: "boy, young male, living doll, human head, doll body, porcelain body, slender, tall, fragile, ethereal, beautiful boy, androgynous, big eyes, long eyelashes, platinum blonde hair, platinum blond bob cut, short bob hair, fine hair, sleek hair, flat hair, glossy hair, prosthetic leg, artificial leg, transparent prosthetic leg, clear material leg, ornate prosthetic design, 1.5::wooden ball joints, ball joint doll::, ball joints on neck and shoulders, red liquid inside the prosthetic leg, glowing red liquid, faint red glow, right leg from the knee down is a transparent prosthetic leg", outfit: "classic white tutu", other: "" },
             pix: { prompt: "", other: "" } }
         ];
