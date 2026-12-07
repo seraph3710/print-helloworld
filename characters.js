@@ -276,6 +276,14 @@ window.CHARACTERS_DATA = [
             image: "images/char_028/visual.jpg",
             deformed: "images/char_028/deformed.jpg",
             gallery: ["images/char_028/deformed.jpg"],
+            versions: [
+              { image: "images/char_028/visual.jpg",
+                nai: { base: "boy, young male, living doll, human head, doll body, porcelain body, slender, tall, fragile, ethereal, beautiful boy, androgynous, big eyes, long eyelashes, platinum blonde hair, platinum blond bob cut, short bob hair, fine hair, sleek hair, flat hair, glossy hair, prosthetic leg, artificial leg, transparent prosthetic leg, clear material leg, ornate prosthetic design, 1.5::wooden ball joints, ball joint doll::, ball joints on neck and shoulders, red liquid inside the prosthetic leg, glowing red liquid, faint red glow, right leg from the knee down is a transparent prosthetic leg", outfit: "classic white tutu", other: "" },
+                pix: { prompt: "", other: "" } },
+              { image: "images/char_028/visual_ver2.jpg",
+                nai: { base: "boy, adult male, slender, tall, fragile, ethereal, beautiful boy, androgynous, big eyes, long eyelashes, 1.3::platinum blonde hair, platinum blond bob cut, short bob hair, fine hair, sleek hair, flat hair, glossy hair, gray eyes ::, ", outfit: "white short-sleeved shirt, round collar, black thick suspenders, one suspender slipping off the shoulder, y-back suspenders, black shorts, white socks, brown loafers,", other: "" },
+                pix: { prompt: "", other: "" } }
+            ],
             nai: { base: "boy, young male, living doll, human head, doll body, porcelain body, slender, tall, fragile, ethereal, beautiful boy, androgynous, big eyes, long eyelashes, platinum blonde hair, platinum blond bob cut, short bob hair, fine hair, sleek hair, flat hair, glossy hair, prosthetic leg, artificial leg, transparent prosthetic leg, clear material leg, ornate prosthetic design, 1.5::wooden ball joints, ball joint doll::, ball joints on neck and shoulders, red liquid inside the prosthetic leg, glowing red liquid, faint red glow, right leg from the knee down is a transparent prosthetic leg", outfit: "classic white tutu", other: "" },
             pix: { prompt: "", other: "" } }
         ];
